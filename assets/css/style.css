@@ -185,6 +185,7 @@ input[type="time"], input[type="number"], input[type="date"], select {
   padding: 6px 12px; border-radius: 8px; cursor: pointer;
 }
 .seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: var(--shadow); font-weight: 600; }
+.seg button:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
 button.primary {
   font: inherit; background: var(--accent); color: #fff; border: 0; border-radius: 10px;
   padding: 9px 16px; cursor: pointer; font-weight: 600;
