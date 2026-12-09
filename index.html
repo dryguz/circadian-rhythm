@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zegar wewnętrzny — rytm okołodobowy człowieka</title>
+<meta name="description" content="Interaktywny przewodnik po rytmie okołodobowym człowieka: chronotypy, różnice między ludźmi, wiek, światło, zmiana czasu i jet lag — każda teza z przypisem do badań.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231d2440'/%3E%3Cpath d='M16 2a14 14 0 0 1 0 28z' fill='%23f2a600'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="inner">
+    <a class="brand" href="#top">Zegar wewnętrzny</a>
+    <nav aria-label="Rozdziały">
+      <a href="#doba">Doba w ciele</a>
+      <a href="#mechanizm">Mechanizm</a>
+      <a href="#roznice">Różnice</a>
+      <a href="#wiek">Wiek</a>
+      <a href="#swiatlo">Światło i zakłócenia</a>
+      <a href="#czas">Zmiana czasu</a>
+      <a href="#podroze">Podróże</a>
+      <a href="#zrodla">Źródła</a>
+    </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button">Motyw: auto</button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kicker">Rytm okołodobowy człowieka</div>
+      <h1>Każdy z nas żyje w trochę innej strefie czasowej</h1>
+      <p class="lede">W każdym z nas tyka zegar biologiczny, który ustala, kiedy chce nam się spać, kiedy jesteśmy najbystrzejsi i jak reagujemy na światło. Ten przewodnik pokazuje, jak działa ten zegar, czym różni się u różnych ludzi, jak zmienia się z wiekiem i co go rozstraja — od ekranów po zmianę czasu i loty przez strefy czasowe.</p>
+      <p class="muted small">Każda teza ma przypis <sup class="cite"><a href="#zrodla">[n]</a></sup> do recenzowanego badania, przeglądu albo stanowiska towarzystwa naukowego. Wykresy schematyczne i symulacje są wyraźnie oznaczone.</p>
+      <div class="toc">
+        <a href="#roznice">Jaki jest Twój chronotyp?<span>kalkulator MCTQ i 100 osób przy jednym budziku</span></a>
+        <a href="#wiek">Jak zegar zmienia się z wiekiem<span>od niemowlęcia do seniora</span></a>
+        <a href="#czas">Zmiana czasu<span>słońce a zegarek w Twoim mieście</span></a>
+        <a href="#podroze">Planer lotu<span>np. 6 h na wschód lub zachód</span></a>
+      </div>
+    </div>
+    <div class="card viz-card" id="doba">
+      <p class="viz-title">Twoja doba w ciele</p>
+      <p class="viz-sub">Typowe wydarzenia fizjologiczne przesuwają się razem z porą snu. Ustaw swój sen.</p>
+      <div class="controls">
+        <label class="control">Pobudka <output id="clk-wake-out"></output>
+          <input id="clk-wake" type="range" min="4" max="11" step="0.25" value="7"></label>
+        <label class="control">Długość snu <output id="clk-dur-out"></output>
+          <input id="clk-dur" type="range" min="6" max="10" step="0.5" value="8" style="width:140px"></label>
+      </div>
+      <div id="clock" style="max-width:380px;margin:0 auto"></div>
+      <ul id="clk-list" class="small" style="list-style:none;padding:0;margin:8px 0 0;columns:2;column-gap:18px"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOBA ================= -->
+<section class="chapter" style="padding-top:24px">
+  <div class="wrap">
+    <div class="grid-3">
+      <div class="card">
+        <h4>Wieczór: melatonina</h4>
+        <p>Melatonina w ślinie zaczyna rosnąć średnio ok. 2 h przed zaśnięciem<sup class="cite" data-ref="sletten2010"></sup>. W grupie 163 osób ten moment (DLMO) przypadał między 18:13 a 00:26, a od DLMO do pory snu mijało średnio 2,65 ± 1,04 h — z dużym rozrzutem między osobami<sup class="cite" data-ref="burgessfogg2008"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Noc: minimum temperatury</h4>
+        <p>Temperatura głęboka ciała spada do minimum w drugiej połowie snu, zwykle 3–4,5 h przed pobudką<sup class="cite" data-ref="eastman2009"></sup>. W badaniu 172 osób minimum wypadało ok. 3:50 u typów porannych, 5:02 u pośrednich i 6:01 u wieczornych<sup class="cite" data-ref="baehr2000"></sup>. W jego okolicy czujność i sprawność są najsłabsze<sup class="cite" data-ref="wyatt1999,dijk1992,wright2002"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Rano: kortyzol, wieczorem: „strefa zakazana”</h4>
+        <p>W ciągu 30 min po przebudzeniu kortyzol w ślinie rośnie zwykle o 50–75%<sup class="cite" data-ref="pruessner1997,clow2004,stalder2016"></sup>. Natomiast ok. 1–3 h przed zwykłą porą snu zegar najmocniej podtrzymuje czuwanie, więc wtedy najtrudniej zasnąć — nawet po zarwanej nocy<sup class="cite" data-ref="lavie1986,strogatz1987"></sup>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MECHANIZM ================= -->
+<section class="chapter" id="mechanizm">
+  <div class="wrap">
+    <div class="kicker">Rozdział 1</div>
+    <h2>Jak działa zegar</h2>
+    <p class="lede">Zegar to nie metafora. To konkretna pętla genów w niemal każdej komórce, dyrygent w mózgu i światło, które codziennie go koryguje.</p>
+
+    <div class="grid-3" style="margin-top:20px">
+      <div class="card">
+        <h4>Pętla genów w każdej komórce</h4>
+        <p>Białka CLOCK i BMAL1 włączają geny <em>Per</em> i <em>Cry</em>. Powstałe białka PER i CRY wracają do jądra i wyłączają własne geny, po czym są rozkładane — i cykl rusza od nowa. Jedno okrążenie trwa około doby<sup class="cite" data-ref="takahashi2017"></sup>. Takie zegary działają w większości tkanek ciała<sup class="cite" data-ref="mohawk2012"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Dyrygent: SCN</h4>
+        <p>Jądro nadskrzyżowaniowe (SCN) w podwzgórzu synchronizuje zegary w całym organizmie<sup class="cite" data-ref="mohawk2012,takahashi2017"></sup>. Bez sygnałów z zewnątrz ludzki zegar „chodzi” średnio 24,18 h — tak samo u młodych i starszych<sup class="cite" data-ref="czeisler1999"></sup>. Dlatego każdego dnia musi zostać lekko przestawiony.</p>
+      </div>
+      <div class="card">
+        <h4>Korekta: światło przez oko</h4>
+        <p>O świetle zegar dowiaduje się głównie od nielicznych komórek zwojowych siatkówki z melanopsyną, które reagują na światło nawet bez pręcików i czopków<sup class="cite" data-ref="berson2002,hattar2002"></sup>. Dlatego melatoninę najsilniej tłumi światło niebieskie, ok. 446–477 nm<sup class="cite" data-ref="brainard2001,thapan2001"></sup>.</p>
+      </div>
+    </div>
+
+    <h3>Dwa procesy: presja snu i zegar</h3>
+    <p>Model dwuprocesowy opisuje sen jako wynik dwóch sił<sup class="cite" data-ref="borbely1982,borbely2016"></sup>. <strong>Presja snu (S)</strong> narasta przez cały dzień czuwania i wykładniczo maleje podczas snu<sup class="cite" data-ref="daan1984,borbely2016"></sup>. <strong>Zegar (C)</strong> w rytmie dobowym przesuwa progi zasypiania i budzenia. Sygnał czuwania z zegara jest najsilniejszy wieczorem, gdy presja snu jest już wysoka, a najsłabszy nad ranem, gdy presja jest już niska. Dzięki temu czuwanie i sen trzymają się w zwartych blokach<sup class="cite" data-ref="dijk1994"></sup>.</p>
+    <div class="card viz-card">
+      <p class="viz-title">Presja snu i sygnał zegara przez trzy doby <span class="sim-badge">model</span></p>
+      <p class="viz-sub">Przesuń porę snu albo zarwij noc. Zegar (pomarańczowy) zostaje ustawiony na zwykły sen 23:00–7:00 — nie przestawia się od razu.</p>
+      <div class="controls">
+        <label class="control">Pora snu (8 h) <output id="tp-bed-out"></output>
+          <input id="tp-bed" type="range" min="21" max="27" step="0.25" value="23"></label>
+        <div class="seg" id="tp-scn" role="group" aria-label="Scenariusz">
+          <button type="button" data-s="normal" aria-pressed="true">Normalnie</button>
+          <button type="button" data-s="allnighter" aria-pressed="false">Zarwana pierwsza noc</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="key"><span class="ln" style="background:var(--s-blue)"></span>presja snu (S)</span>
+        <span class="key"><span class="ln" style="background:var(--s-orange)"></span>sygnał czuwania z zegara (C)</span>
+        <span class="key"><span class="sw" style="background:var(--night-wash);border:1px solid var(--axis)"></span>sen</span>
+      </div>
+      <div id="tp-chart"></div>
+      <p class="note">Model koncepcyjny, nie pomiar. Stałe czasowe S (narastanie 18 h, zanik 2,5 h) to wartości ilustracyjne z zakresu zmierzonego u ludzi: narastanie 14,1–26,4 h, zanik 1,2–2,9 h<sup class="cite" data-ref="rusterholz2010"></sup>. Kształt C uproszczono do sinusoidy z maksimum ok. 2,5 h przed zwykłym snem.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RÓŻNICE ================= -->
+<section class="chapter" id="roznice">
+  <div class="wrap">
+    <div class="kicker">Rozdział 2 · najważniejszy</div>
+    <h2>Ludzie różnią się bardziej, niż myślimy</h2>
+    <p class="lede">„Skowronki” i „sowy” to nie dwie grupy, tylko dwa końce ciągłego rozkładu. Większość z nas jest gdzieś pośrodku, a różnica między skrajnościami sięga wielu godzin.</p>
+
+    <h3>Jak mierzy się chronotyp</h3>
+    <p>Zespół Tilla Roenneberga zaproponował prostą miarę: <strong>środek snu w dni wolne</strong> (MSF), czyli moment w połowie między zaśnięciem a pobudką, gdy nie budzi nas budzik<sup class="cite" data-ref="roenneberg2003"></sup>. Ponieważ w weekend często odsypiamy tydzień, MSF koryguje się o ten dług: jeśli w dni wolne śpimy dłużej niż w robocze, MSFsc = zaśnięcie w dzień wolny + połowa średniej tygodniowej długości snu<sup class="cite" data-ref="roenneberg2019bio"></sup>. Różnica między środkiem snu w dni wolne i robocze to <strong>social jetlag</strong> — tygodniowa „podróż” między czasem biologicznym a społecznym<sup class="cite" data-ref="wittmann2006,roenneberg2019bio"></sup>.</p>
+
+    <div class="grid-2" style="margin-top:16px">
+      <div class="card" id="ct-form">
+        <p class="viz-title">Kalkulator chronotypu (algorytm MCTQ)</p>
+        <p class="viz-sub">Podaj porę <em>zaśnięcia</em> (nie pójścia do łóżka) i przebudzenia.</p>
+        <div class="controls">
+          <label class="control">Dni pracy/nauki w tygodniu
+            <select id="ct-wd"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label>
+        </div>
+        <div class="controls">
+          <label class="control">Dni robocze: zasypiam<input id="ct-sow" type="time" value="23:30"></label>
+          <label class="control">budzę się<input id="ct-sew" type="time" value="06:45"></label>
+        </div>
+        <div class="controls">
+          <label class="control">Dni wolne: zasypiam<input id="ct-sof" type="time" value="00:30"></label>
+          <label class="control">budzę się<input id="ct-sef" type="time" value="09:00"></label>
+        </div>
+        <div class="controls">
+          <label class="control" style="flex-direction:row;align-items:center;gap:8px"><input id="ct-alarm" type="checkbox"> W dni wolne też budzi mnie budzik</label>
+        </div>
+        <div class="controls">
+          <label class="control">Wiek<input id="ct-age" type="number" min="15" max="99" value="30" style="width:80px"></label>
+          <label class="control">Płeć (do porównania)
+            <select id="ct-sex"><option value="k">kobieta</option><option value="m">mężczyzna</option></select></label>
+        </div>
+        <div id="ct-result" style="margin-top:8px"></div>
+      </div>
+      <div class="card viz-card">
+        <p class="viz-title">Gdzie jesteś na tle populacji</p>
+        <p class="viz-sub">Środek snu w weekend, 53 689 osób w USA<sup class="cite" data-ref="fischer2017"></sup></p>
+        <div class="legend" id="ct-legend"></div>
+        <div id="ct-dist"></div>
+        <p class="note">Dane: średnia 3:26, 25% osób przed 2:24, połowa między 2:24 a 4:15, 25% po 4:15, skrajności 0:00–9:53<sup class="cite" data-ref="fischer2017"></sup>. Krzywa to rozkład normalny dopasowany do tych kwartyli (rzeczywisty ma dłuższy „ogon” sów). Te dane nie mają korekty o dług snu, dlatego porównujemy z nimi Twój MSF, a nie MSFsc. W bazie MCTQ (ponad 55 000 osób) rozkład chronotypów również jest niemal normalny<sup class="cite" data-ref="roenneberg2007smr"></sup>.</p>
+      </div>
+    </div>
+
+    <h3>100 osób, jeden budzik</h3>
+    <p>Gdy wszyscy muszą wstać o tej samej porze, ten sam rozkład chronotypów zamienia się w bardzo nierówny rozkład niewyspania. W dni robocze późne typy nie mogą zasnąć wcześniej, bo nie pozwala im zegar, a budzik ucina im sen rano. Potem odsypiają w weekend.</p>
+    <div class="card viz-card">
+      <p class="viz-title">Okna snu 100 osób <span class="sim-badge">symulacja</span></p>
+      <p class="viz-sub">Każdy wiersz to jedna osoba, od najwcześniejszego chronotypu u góry do najpóźniejszego na dole.</p>
+      <div class="controls">
+        <div class="seg" id="pop-mode" role="group" aria-label="Dzień">
+          <button type="button" data-m="free" aria-pressed="true">Dzień wolny</button>
+          <button type="button" data-m="work" aria-pressed="false">Dzień roboczy</button>
+        </div>
+        <label class="control">Budzik <output id="pop-alarm-out"></output>
+          <input id="pop-alarm" type="range" min="5" max="9" step="0.25" value="6.5"></label>
+      </div>
+      <div class="legend">
+        <span class="key"><span class="sw" style="background:var(--s-violet)"></span>sen</span>
+        <span class="key"><span class="sw" style="background:var(--s-red);opacity:.3"></span>sen ucięty przez budzik</span>
+      </div>
+      <div id="pop-chart"></div>
+      <div class="grid-3" id="pop-stats" style="margin-top:12px"></div>
+      <p class="note">Założenia symulacji: chronotypy rozmieszczone według kwartyli z badania w USA<sup class="cite" data-ref="fischer2017"></sup>; każdy potrzebuje 8 h snu (środek zalecanych 7–9 h<sup class="cite" data-ref="hirshkowitz2015"></sup>); w dni robocze nikt nie zasypia wcześniej niż w wolne. W rzeczywistości ludzie trochę przesuwają zasypianie, więc symulacja zawyża dług snu. Dla porównania — dane rzeczywiste: w kohorcie z Dunedin (38-latkowie, n = 815) średni social jetlag wynosił 0,88 ± 0,96 h<sup class="cite" data-ref="parsons2015"></sup>, a u licealistów w Seattle 1,25–1,60 h<sup class="cite" data-ref="dunster2018"></sup>.</p>
+    </div>
+
+    <h3>Skąd biorą się różnice</h3>
+    <div class="grid-3">
+      <div class="card">
+        <h4>Geny</h4>
+        <p>Badanie 8753 par bliźniąt przypisuje genom ok. 50% różnic w chronotypie<sup class="cite" data-ref="koskenvuo2007"></sup>. Analiza 697 828 osób wskazała 351 miejsc w genomie powiązanych z chronotypem. Każde ma jednak mały efekt: 5% osób z największą liczbą wariantów „porannych” śpi tylko o 25 min wcześniej niż 5% z najmniejszą<sup class="cite" data-ref="jones2019"></sup>.</p>
+        <p class="small muted">O godziny przesuwają sen tylko rzadkie mutacje: w <em>PER2</em> ok. 4 h wcześniej (rodzinny zespół przyspieszonej fazy snu)<sup class="cite" data-ref="toh2001"></sup>, w <em>CRY1</em> później, przy częstości allelu do 0,6%<sup class="cite" data-ref="patke2017"></sup>. Dowody dla popularnego wariantu <em>PER3</em> pochodzą z małego badania<sup class="cite" data-ref="archer2003"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Tempo zegara</h4>
+        <p>U 157 osób okres zegara wynosił średnio 24,15 ± 0,2 h. U kobiet był krótszy (24,09 h) niż u mężczyzn (24,19 h). Krótszy niż 24 h miało 35% kobiet i 14% mężczyzn<sup class="cite" data-ref="duffy2011"></sup>. Dłuższy okres wiąże się z wieczornością i późniejszą pobudką<sup class="cite" data-ref="duffy2001"></sup> — taki zegar trzeba codziennie mocniej „cofać”.</p>
+      </div>
+      <div class="card">
+        <h4>Wrażliwość na światło</h4>
+        <p>Połowę wieczornej melatoniny tłumi przeciętnie już 24,6 lx — mniej niż typowe oświetlenie domowe. Między ludźmi próg ten różnił się jednak od 6 do 350 lx, czyli ponad 50-krotnie<sup class="cite" data-ref="phillips2019"></sup>. Wrażliwość zależy też od historii: po dniach w półmroku to samo światło działa silniej<sup class="cite" data-ref="hebert2002,chang2011"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Płeć i wiek</h4>
+        <p>Najpóźniejszymi chronotypami są 18–20-latkowie. Młodzi mężczyźni są średnio późniejsi od kobiet; w danych z USA różnica znika ok. 41. roku życia<sup class="cite" data-ref="fischer2017"></sup>, a w danych z Europy Środkowej po 50.<sup class="cite" data-ref="roenneberg2004"></sup>. Szczegóły w rozdziale <a href="#wiek">Wiek</a>.</p>
+      </div>
+      <div class="card">
+        <h4>Miejsce na mapie</h4>
+        <p>Słońce wschodzi o 4 minuty wcześniej na każdy stopień długości geograficznej na wschód. W Niemczech chronotyp podąża za tym przesunięciem: im dalej na wschód strefy czasowej, tym wcześniejszy. W dużych miastach ta zależność jest słabsza niż na wsi<sup class="cite" data-ref="roenneberg2007cb,roenneberg2019bio"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Ile światła dziennego łapiemy</h4>
+        <p>Po tygodniu pod namiotem, tylko przy świetle naturalnym, rytm melatoniny przesunął się o ok. 2 h na wcześniej. Najmocniej przesunęły się „sowy”, więc różnice między chronotypami zmalały<sup class="cite" data-ref="wright2013"></sup>. Część różnic między ludźmi wynika więc z życia w półmroku budynków.</p>
+      </div>
+    </div>
+
+    <h3>Kiedy jesteśmy najlepsi</h3>
+    <div class="grid-2">
+      <div class="card">
+        <p>U sportowców godzinę szczytu formy najlepiej przewidywał czas od przebudzenia. U późnych typów wyniki wahały się w ciągu dnia nawet o 26%, a u wczesnych o 7,6%<sup class="cite" data-ref="facerchilds2015"></sup>. W innym badaniu (n = 56) o 8:00 wczesne typy miały o 8,4% lepszą czujność i o 7,4% większą siłę chwytu niż późne. Szczyt siły wypadał u wczesnych o 14:00, a u późnych o 20:00<sup class="cite" data-ref="facerchilds2018"></sup>.</p>
+      </div>
+      <div class="card">
+        <p><strong>Wniosek praktyczny:</strong> ten sam test o 8:00 rano mierzy u części ludzi ich umiejętności, a u części — porę dnia. Dotyczy to egzaminów, treningów i rekrutacji.</p>
+      </div>
+    </div>
+
+    <h3>Sowa to nie choroba — ale życie wbrew zegarowi kosztuje</h3>
+    <div class="grid-2">
+      <div class="card">
+        <p>W UK Biobank (433 268 osób) zdecydowane „sowy” miały w ciągu ok. 6,5 roku o 10% wyższe ryzyko zgonu niż zdecydowane „skowronki” (HR 1,10), także po uwzględnieniu m.in. palenia i BMI<sup class="cite" data-ref="knutson2018"></sup>. Większy social jetlag wiąże się z wyższym BMI, otyłością i zespołem metabolicznym<sup class="cite" data-ref="roenneberg2012,parsons2015,koopman2017"></sup>.</p>
+      </div>
+      <div class="card">
+        <p><strong>Ostrożnie z wnioskami:</strong> to badania obserwacyjne. Analiza genetyczna (randomizacja mendlowska) nie wykazała przyczynowego wpływu chronotypu na BMI ani cukrzycę typu 2<sup class="cite" data-ref="jones2019"></sup>. Autorzy koncepcji social jetlag uważają, że szkodzi raczej niedopasowanie między zegarem a obowiązkami niż sam późny chronotyp. Zaznaczają też, że brakuje badań podłużnych<sup class="cite" data-ref="wittmann2006,roenneberg2019bio"></sup>.</p>
+      </div>
+    </div>
+
+    <h3>Ile snu potrzebujemy</h3>
+    <p>Większość dorosłych potrzebuje 7–9 h snu (National Sleep Foundation)<sup class="cite" data-ref="hirshkowitz2015"></sup>. Amerykańskie towarzystwa medycyny snu zalecają co najmniej 7 h<sup class="cite" data-ref="watson2015"></sup>. Naturalnie „krótkośpiący” to rzadkość: wariant genu <em>DEC2</em>, przy którym wystarcza ok. 6,25 h snu, opisano u dwóch osób z jednej rodziny<sup class="cite" data-ref="he2009"></sup>.</p>
+  </div>
+</section>
+
+<!-- ================= WIEK ================= -->
+<section class="chapter" id="wiek">
+  <div class="wrap">
+    <div class="kicker">Rozdział 3</div>
+    <h2>Zegar przez całe życie</h2>
+    <p class="lede">Chronotyp nie jest stały. Najpierw zegar dopiero się uruchamia, w dojrzewaniu przesuwa się mocno na później, a potem przez dekady powoli wraca na wcześniej.</p>
+
+    <div class="card viz-card" style="margin-top:16px">
+      <p class="viz-title">Środek snu w weekend a wiek</p>
+      <p class="viz-sub">Średnie w przedziałach 5-letnich, USA, n = 53 689<sup class="cite" data-ref="fischer2017"></sup></p>
+      <div class="legend">
+        <span class="key"><span class="ln" style="background:var(--s-blue)"></span>mężczyźni</span>
+        <span class="key"><span class="ln" style="background:var(--s-orange)"></span>kobiety</span>
+      </div>
+      <div id="age-chart"></div>
+      <details class="table-view"><summary>Tabela danych</summary><table class="data" id="age-table"></table></details>
+      <p class="note">Wartości obliczone z tabeli 1 w pracy Fischer i in. (średnie ważone liczebnością). Szczyt „późności” na wygładzonej krzywej: kobiety 18,4 roku (4:27), mężczyźni 19,2 roku (4:40). Badanie obejmuje osoby od 15. roku życia.</p>
+    </div>
+
+    <div class="grid-4" style="margin-top:20px">
+      <div class="card">
+        <h4>Niemowlę</h4>
+        <p class="small">Noworodek nie ma jeszcze dobowego rytmu melatoniny. U dzieci urodzonych w terminie pojawia się on zwykle w 9.–15. tygodniu życia, a u wcześniaków później<sup class="cite" data-ref="kennaway1992,kennaway1996"></sup>. Rytm snu i czuwania krystalizuje się w pierwszych miesiącach<sup class="cite" data-ref="rivkees2003,mcgraw1999"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Nastolatek</h4>
+        <p class="small">W dojrzewaniu sen przesuwa się na później. Ma to związek z etapem dojrzewania płciowego, a nie tylko z życiem towarzyskim<sup class="cite" data-ref="carskadon1993,crowley2007"></sup>. U dojrzalszych nastolatków presja snu narasta wolniej (stała czasowa 15,4 h wobec 8,9 h u młodszych), więc łatwiej im czuwać do późna<sup class="cite" data-ref="jenni2005"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Dorosły</h4>
+        <p class="small">Ok. 20. roku życia chronotyp jest najpóźniejszy — Roenneberg nazwał to biologicznym markerem końca adolescencji<sup class="cite" data-ref="roenneberg2004"></sup>. Między 15. a 25. rokiem życia następuje 64% (kobiety) i 55% (mężczyźni) całej zmiany chronotypu w ciągu życia<sup class="cite" data-ref="fischer2017"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Senior</h4>
+        <p class="small">Sen i rytmy przesuwają się na wcześniej, ich amplituda zwykle maleje, a sen częściej się przerywa<sup class="cite" data-ref="duffy2015"></sup>. Starsze osoby śpią we wcześniejszej porze biologicznej: szczyt melatoniny wypada u nich później w trakcie snu<sup class="cite" data-ref="duffy2002"></sup>. Okres zegara się jednak nie skraca<sup class="cite" data-ref="czeisler1999"></sup>.</p>
+      </div>
+    </div>
+
+    <h3>Szkoła o 8:00 dla mózgu nastolatka</h3>
+    <div class="grid-3">
+      <div class="stat"><div class="label">Seattle: lekcje od 8:45 zamiast 7:50</div><div class="value">+34 min</div><div class="desc">mediana snu w dni szkolne (z 6 h 50 min do 7 h 24 min); oceny wzrosły o 4,5%<sup class="cite" data-ref="dunster2018"></sup></div></div>
+      <div class="stat"><div class="label">Przegląd 6 badań</div><div class="value">+25–77 min</div><div class="desc">snu na noc przy opóźnieniu lekcji o 25–60 min<sup class="cite" data-ref="minges2016"></sup></div></div>
+      <div class="stat"><div class="label">Amerykańska Akademia Pediatrii</div><div class="value">8:30</div><div class="desc">lekcje przed 8:30 to kluczowy, modyfikowalny czynnik niedoboru snu u nastolatków<sup class="cite" data-ref="aap2014"></sup></div></div>
+    </div>
+
+    <h3>Oko i sen też się starzeją</h3>
+    <div class="grid-2">
+      <div class="card">
+        <p>Soczewka z wiekiem żółknie i przepuszcza mniej światła niebieskiego. Według modelu 45-latek ma ok. połowę „okołodobowej fotorecepcji” młodej osoby<sup class="cite" data-ref="turner2008"></sup>. Pomiary nie potwierdzają jednak prostego osłabienia sygnału: w małym badaniu supresja melatoniny u starszych nie była mniejsza<sup class="cite" data-ref="najjar2014"></sup>. Dowody są mieszane<sup class="cite" data-ref="duffy2015"></sup>.</p>
+      </div>
+      <div class="card">
+        <p>Z wiekiem ubywa snu głębokiego i spada efektywność snu, a przybywa nocnych przebudzeń<sup class="cite" data-ref="ohayon2004"></sup>. U mężczyzn odsetek snu wolnofalowego spadał z 18,9% (16–25 lat) do 3,4% (36–50 lat)<sup class="cite" data-ref="vancauter2000"></sup>. Według metaanalizy na każdą dekadę ubywa ok. 10 min snu, a nocne czuwanie rośnie o ok. 10 min<sup class="cite" data-ref="boulos2019"></sup>.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <p class="viz-title">Zalecana długość snu (godziny na dobę)</p>
+      <table class="data">
+        <tr><th>Wiek</th><th>National Sleep Foundation<sup class="cite" data-ref="hirshkowitz2015"></sup></th><th>AASM<sup class="cite" data-ref="paruthi2016,watson2015"></sup></th></tr>
+        <tr><td>0–3 mies.</td><td>14–17</td><td>—</td></tr>
+        <tr><td>4–11/12 mies.</td><td>12–15</td><td>12–16 (z drzemkami)</td></tr>
+        <tr><td>1–2 lata</td><td>11–14</td><td>11–14</td></tr>
+        <tr><td>3–5 lat</td><td>10–13</td><td>10–13</td></tr>
+        <tr><td>6–13 lat (AASM: 6–12)</td><td>9–11</td><td>9–12</td></tr>
+        <tr><td>14–17 lat (AASM: 13–18)</td><td>8–10</td><td>8–10</td></tr>
+        <tr><td>18–64 lata</td><td>7–9</td><td>≥ 7 (AASM/SRS: 18–60 lat)</td></tr>
+        <tr><td>65+</td><td>7–8</td><td>—</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ŚWIATŁO ================= -->
+<section class="chapter" id="swiatlo">
+  <div class="wrap">
+    <div class="kicker">Rozdział 4</div>
+    <h2>Co nastawia, a co rozstraja zegar</h2>
+    <p class="lede">Światło jest najsilniejszym synchronizatorem zegara<sup class="cite" data-ref="chang2011,youngstedt2019"></sup>. To, jak działa, zależy jednak od pory: to samo światło może przesunąć zegar na wcześniej albo na później.</p>
+
+    <div class="card viz-card" style="margin-top:16px">
+      <p class="viz-title">Ile światła dostajemy, a ile wystarcza zegarowi</p>
+      <p class="viz-sub">Skala logarytmiczna: każda linia siatki to 10 razy więcej światła.</p>
+      <div class="legend">
+        <span class="key"><span class="sw" style="background:var(--s-orange);border-radius:50%"></span>typowe natężenia (pomiary)</span>
+        <span class="key"><span class="sw" style="background:var(--s-violet);border-radius:50%"></span>progi wrażliwości zegara</span>
+      </div>
+      <div id="lux-chart"></div>
+      <p class="note">Źródła: średnie natężenie w czasie czuwania przy zwykłym trybie życia i na biwaku<sup class="cite" data-ref="wright2013,stothard2017"></sup>; pokój i niebo<sup class="cite" data-ref="roenneberg2019jbr"></sup>; progi tłumienia melatoniny<sup class="cite" data-ref="phillips2019"></sup> i przesunięcia zegara nocą (połowę efektu daje ok. 1% z 9000 lx)<sup class="cite" data-ref="zeitzer2000"></sup>.</p>
+    </div>
+
+    <h3>Kiedy światło przesuwa zegar na wcześniej, a kiedy na później</h3>
+    <p>Światło wieczorem i w pierwszej części nocy (przed minimum temperatury ciała) opóźnia zegar, a nad ranem i rano (po minimum) go przyspiesza. W punkcie minimum przesunięcia nie ma, a w dzień efekt jest mały, choć nie zerowy<sup class="cite" data-ref="khalsa2003"></sup>. Przy 6,7 h jasnego światła maksymalne przesunięcia sięgają 2–3 h<sup class="cite" data-ref="duffy2009"></sup>. Jedna godzina ok. 8000 lx daje ok. 40% tego efektu<sup class="cite" data-ref="sthilaire2012"></sup>. Melatonina w tabletce działa niemal odwrotnie: przyjęta po południu przyspiesza zegar, a rano go opóźnia<sup class="cite" data-ref="burgess2008,burgess2010"></sup>.</p>
+    <div class="card viz-card">
+      <p class="viz-title">Krzywa odpowiedzi fazowej <span class="sim-badge">schemat</span></p>
+      <p class="viz-sub">Wybierz bodziec i porę. Oś pozioma to godziny zegarowe wokół Twojego szacowanego minimum temperatury.</p>
+      <div class="controls">
+        <div class="seg" id="prc-kind" role="group" aria-label="Bodziec">
+          <button type="button" data-k="light" aria-pressed="true">Jasne światło</button>
+          <button type="button" data-k="mel" aria-pressed="false">Melatonina 3 mg</button>
+        </div>
+        <label class="control">Twoja zwykła pobudka <output id="prc-wake-out"></output>
+          <input id="prc-wake" type="range" min="4" max="11" step="0.25" value="7"></label>
+        <label class="control">Pora bodźca <output id="prc-time-out"></output>
+          <input id="prc-time" type="range" min="0" max="23.75" step="0.25" value="22"></label>
+      </div>
+      <div id="prc-chart"></div>
+      <p id="prc-verdict" style="margin-top:8px"></p>
+      <p class="note">Schemat jakościowy, nie dane z jednego badania. Kotwice: dla światła — zero w minimum temperatury, opóźnienia przed nim, przyspieszenia po nim, maksima 2–3 h w ciągu kilku godzin od minimum<sup class="cite" data-ref="khalsa2003,duffy2009,roach2019"></sup>. Dla melatoniny 3 mg — maks. przyspieszenie +1,8 h przy dawce ok. 5 h przed DLMO, strefa bez efektu w pierwszej połowie snu, maks. opóźnienie −1,3 h tuż po pobudce<sup class="cite" data-ref="burgess2008"></sup>. Minimum temperatury przyjęto 3 h przed pobudką (zwykle 3–4,5 h)<sup class="cite" data-ref="eastman2009"></sup>.</p>
+    </div>
+
+    <h3>Co jeszcze przestawia, a co rozstraja zegar</h3>
+    <div class="grid-3">
+      <div class="card">
+        <h4>Ekrany wieczorem</h4>
+        <p>Czytanie przez 4 h przed snem na podświetlanym tablecie (przez 5 wieczorów) zamiast z papierowej książki tłumiło wieczorną melatoninę o ok. 55%. Opóźniało też jej wzrost o ok. 1,5 h, wydłużało zasypianie o ok. 10 min i pogarszało poranną czujność<sup class="cite" data-ref="chang2015"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Kofeina</h4>
+        <p>Kofeina w ilości z podwójnego espresso, wypita 3 h przed snem, opóźniła rytm melatoniny o ok. 40 min. To prawie połowa efektu 3 h jasnego światła wieczorem<sup class="cite" data-ref="burke2015"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Pora posiłków</h4>
+        <p>Przesunięcie posiłków o 5 h nie zmieniło zegara centralnego (melatonina, kortyzol). Przesunęło natomiast zegar w tkance tłuszczowej o ok. 1 h, a rytm glukozy o ok. 5,7 h<sup class="cite" data-ref="wehrens2017"></sup>. Posiłki nastawiają więc głównie zegary narządów.</p>
+      </div>
+      <div class="card">
+        <h4>Ruch</h4>
+        <p>Godzina umiarkowanego wysiłku o 7:00 albo między 13:00 a 16:00 przesuwała zegar na wcześniej, a między 19:00 a 22:00 — na później. Efekt był podobny w wieku 18–30 i 59–75 lat<sup class="cite" data-ref="youngstedt2019"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Praca nocna</h4>
+        <p>Gdy ludzie jedli i spali ok. 12 h „pod prąd” zegara, leptyna spadła o 17%, a glukoza wzrosła o 6% mimo wzrostu insuliny o 22%. U 3 z 8 osób glukoza po posiłku była w zakresie stanu przedcukrzycowego<sup class="cite" data-ref="scheer2009"></sup>. IARC uznaje pracę nocną za „prawdopodobnie rakotwórczą” (grupa 2A). Ta klasyfikacja mówi o rodzaju zagrożenia, a nie o wielkości ryzyka<sup class="cite" data-ref="iarc2019"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Za mało dnia</h4>
+        <p>Zimą, po tygodniu biwakowania, melatonina zaczynała rosnąć ok. 2,6 h wcześniej, a sen wydłużył się z 7,6 do 9,9 h. Nawet jeden weekend pod namiotem latem dał ok. 69% przesunięcia uzyskanego po tygodniu<sup class="cite" data-ref="stothard2017"></sup>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ZMIANA CZASU ================= -->
+<section class="chapter" id="czas">
+  <div class="wrap">
+    <div class="kicker">Rozdział 5</div>
+    <h2>Zmiana czasu i czas słoneczny</h2>
+    <p class="lede">Zegarek mówi jedno, słońce drugie. Polska leży między ok. 14°E a 24°E, ale cała używa czasu ustawionego według południka 15°E. Na wschodnim krańcu kraju słoneczne południe wypada więc ok. 40 minut wcześniej niż na zachodnim, a latem cały kraj przesuwa zegarki o kolejną godzinę.</p>
+
+    <div class="card viz-card" style="margin-top:16px">
+      <p class="viz-title">Wschody i zachody słońca w ciągu roku</p>
+      <p class="viz-sub">Porównaj obecny system ze stałym czasem zimowym i stałym letnim. Najedź na wykres, aby zobaczyć konkretny dzień.</p>
+      <div class="controls">
+        <label class="control">Miasto <select id="sun-city"></select></label>
+        <div class="seg" id="sun-regime" role="group" aria-label="Reżim czasu">
+          <button type="button" data-r="now" aria-pressed="true">Obecnie</button>
+          <button type="button" data-r="cet" aria-pressed="false">Stały zimowy</button>
+          <button type="button" data-r="cest" aria-pressed="false">Stały letni</button>
+        </div>
+        <label class="control">Pobudka <output id="sun-wake-out"></output>
+          <input id="sun-wake" type="range" min="4" max="9" step="0.25" value="6.5"></label>
+      </div>
+      <div class="legend">
+        <span class="key"><span class="ln" style="background:var(--s-orange)"></span>wschód słońca</span>
+        <span class="key"><span class="ln" style="background:var(--s-violet)"></span>zachód słońca</span>
+        <span class="key"><span class="ln" style="background:var(--s-blue)"></span>pobudka</span>
+      </div>
+      <div id="sun-chart"></div>
+      <p id="sun-noon" class="small" style="margin-top:6px"></p>
+      <div class="grid-3" id="sun-stats" style="margin-top:12px"></div>
+      <details class="table-view"><summary>Tabela: wybrane dni</summary><table class="data" id="sun-table"></table></details>
+      <p class="note">Obliczenia astronomiczne (przybliżenie NOAA, dokładność ok. 1–2 min) dla roku 2026; czas letni od ostatniej niedzieli marca do ostatniej niedzieli października.</p>
+    </div>
+
+    <h3>Zegar biologiczny nie przestawia się razem z zegarkiem</h3>
+    <p>W czasie zimowym pora snu w dni wolne podąża w ciągu roku za świtem, a po przejściu na czas letni — już nie. Jesienią sen szybko dopasowuje się do zmiany czasu, wiosną aktywność się nie dopasowuje, zwłaszcza u późnych chronotypów<sup class="cite" data-ref="kantermann2007"></sup>. Czas letni działa więc jak stały, dodatkowy social jetlag<sup class="cite" data-ref="roenneberg2019jbr"></sup>. Szkodzi też późny zachód słońca: na granicach stref czasowych w USA godzina światła dziennego więcej wieczorem wiązała się ze snem krótszym średnio o 19 min<sup class="cite" data-ref="giuntella2019"></sup>.</p>
+
+    <div class="grid-3">
+      <div class="stat"><div class="label">Zawały serca po zmianie wiosennej</div><div class="value">+5%</div><div class="desc">OR 1,05 (1,02–1,07), 7 badań, ponad 115 000 osób; po jesiennej zmianie brak istotnego wzrostu<sup class="cite" data-ref="manfredini2019,janszky2012"></sup></div></div>
+      <div class="stat"><div class="label">Śmiertelne wypadki drogowe (USA)</div><div class="value">+6%</div><div class="desc">w tygodniu po zmianie wiosennej, głównie rano<sup class="cite" data-ref="fritz2020"></sup>; metodologia była dyskutowana</div></div>
+      <div class="stat"><div class="label">Sen w poniedziałek po zmianie</div><div class="value">−40 min</div><div class="desc">i więcej oraz poważniejsze urazy w kopalniach; po jesiennej zmianie bez różnic<sup class="cite" data-ref="barnes2009"></sup></div></div>
+    </div>
+
+    <h3>Co rekomendują naukowcy</h3>
+    <div class="grid-2">
+      <div class="card">
+        <p>Amerykańska Akademia Medycyny Snu (AASM) opowiada się za zniesieniem zmian czasu na rzecz <strong>stałego czasu standardowego</strong>, czyli u nas zimowego<sup class="cite" data-ref="rishi2020"></sup>. Towarzystwo Badań Rytmów Biologicznych (SRBR) zgadza się z tym i ostrzega, że stały czas letni pogłębiłby przewlekłe skutki, bo zimą zegar biologiczny i tak jest późniejszy<sup class="cite" data-ref="roenneberg2019jbr"></sup>.</p>
+      </div>
+      <div class="card">
+        <p><strong>Stan prawny w UE:</strong> Parlament Europejski w 2019 r. poparł zniesienie sezonowych zmian czasu. Rada UE do dziś nie przyjęła stanowiska, więc nadal obowiązuje dyrektywa 2000/84/WE i Polska zmienia czas dwa razy w roku<sup class="cite" data-ref="eu2018"></sup>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PODRÓŻE ================= -->
+<section class="chapter" id="podroze">
+  <div class="wrap">
+    <div class="kicker">Rozdział 6</div>
+    <h2>Podróże przez strefy czasowe</h2>
+    <p class="lede">Jet lag to rozminięcie zegara biologicznego z porą dnia w miejscu docelowym po szybkim przelocie przez co najmniej 3 strefy. Objawy to zły sen w nocy, senność w dzień, gorsza koncentracja i dolegliwości żołądkowe. Zmęczenie samą podróżą mija szybciej i nie zależy od kierunku<sup class="cite" data-ref="roach2019,jvr2021"></sup>.</p>
+
+    <div class="grid-3" style="margin-top:16px">
+      <div class="card">
+        <h4>Na wschód jest trudniej</h4>
+        <p>Okres zegara trwa nieco ponad 24 h<sup class="cite" data-ref="czeisler1999"></sup>, więc łatwiej go opóźnić niż przyspieszyć. Bez pomocy zegar podróżnych opóźniał się po locie na zachód o ok. 92 min na dobę, a przyspieszał po locie na wschód o ok. 57 min<sup class="cite" data-ref="eastman2009"></sup>. Reguła kciuka: 1 dzień na strefę na wschód i pół dnia na zachód<sup class="cite" data-ref="jvr2021"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Zegar może pójść w złą stronę</h4>
+        <p>Po locie o 11 h na wschód zegar 7 z 8 osób przestawił się, opóźniając się zamiast przyspieszać<sup class="cite" data-ref="takahashi2001"></sup>. Dzieje się tak, gdy jasne światło trafia przed minimum temperatury ciała. Wytyczne: do 7 stref na wschód przyspieszać, od 8 rozważyć opóźnianie<sup class="cite" data-ref="eastman2009,jvr2021"></sup>.</p>
+      </div>
+      <div class="card">
+        <h4>Można zacząć w domu</h4>
+        <p>3 dni przesuwania snu o 1 h dziennie wcześniej plus jasne światło rano przyspieszyły zegar o 1,5–2,1 h<sup class="cite" data-ref="burgess2003"></sup>. Z dodatkiem melatoniny po południu — o ok. 2,5 h, bez objawów jet lagu<sup class="cite" data-ref="revell2006"></sup>. Przesuwanie o 2 h dziennie nie dawało istotnie więcej, a powodowało kłopoty z zasypianiem<sup class="cite" data-ref="eastman2005"></sup>.</p>
+      </div>
+    </div>
+
+    <div class="card viz-card" style="margin-top:20px">
+      <p class="viz-title">Planer lotu <span class="sim-badge">szacunek</span></p>
+      <p class="viz-sub">Plan dzień po dniu: kiedy spać, kiedy szukać światła, a kiedy go unikać. Domyślnie: 6 h na wschód (np. Warszawa → Bangkok zimą).</p>
+      <div class="controls">
+        <div class="seg" id="jl-dir" role="group" aria-label="Kierunek">
+          <button type="button" data-d="E" aria-pressed="true">Na wschód</button>
+          <button type="button" data-d="W" aria-pressed="false">Na zachód</button>
+        </div>
+        <label class="control">Różnica czasu <output id="jl-n-out"></output>
+          <input id="jl-n" type="range" min="1" max="12" step="1" value="6" style="width:160px"></label>
+        <label class="control">Zwykle zasypiam<input id="jl-bed" type="time" value="23:00"></label>
+        <label class="control">Zwykle wstaję<input id="jl-wake" type="time" value="07:00"></label>
+        <label class="control">Przygotowanie przed lotem <output id="jl-prep-out"></output>
+          <input id="jl-prep" type="range" min="0" max="4" step="1" value="3" style="width:140px"></label>
+        <label class="control">Przylot (czas lokalny)<input id="jl-arr" type="time" value="14:00"></label>
+        <label class="control" style="flex-direction:row;align-items:center;gap:8px"><input id="jl-mel" type="checkbox"> Uwzględnij melatoninę</label>
+      </div>
+      <div id="jl-strategy-box" hidden class="controls">
+        <span class="small muted">Strategia przy dużym przesunięciu na wschód:</span>
+        <div class="seg" id="jl-strategy" role="group" aria-label="Strategia">
+          <button type="button" data-s="advance" id="jl-strategy-adv" aria-pressed="false"></button>
+          <button type="button" data-s="delay" id="jl-strategy-del" aria-pressed="true"></button>
+        </div>
+      </div>
+      <div id="jl-summary"></div>
+      <div class="legend" style="margin-top:12px">
+        <span class="key"><span class="sw" style="background:var(--s-violet)"></span>sen</span>
+        <span class="key"><span class="sw" style="background:var(--s-yellow)"></span>szukaj jasnego światła</span>
+        <span class="key"><span class="sw" style="background:var(--text-secondary);opacity:.35"></span>unikaj światła</span>
+        <span class="key"><span class="sw" style="background:var(--s-blue);border-radius:50%"></span>melatonina</span>
+        <span class="key"><span class="ln" style="background:var(--text-primary)"></span>przylot</span>
+      </div>
+      <div id="jl-plan"></div>
+      <details class="table-view" style="margin-top:12px">
+        <summary>Jak działa planer i czego nie wie</summary>
+        <ul class="small">
+          <li>Minimum temperatury ciała szacuje 3 h przed Twoją zwykłą pobudką (w badaniach 3–4,5 h)<sup class="cite" data-ref="eastman2009"></sup>. Światło w ciągu 3 h przed minimum opóźnia zegar, a w ciągu 3 h po nim go przyspiesza<sup class="cite" data-ref="khalsa2003,roach2019,jvr2021"></sup>.</li>
+          <li>Przed lotem na wschód: sen 1 h dziennie wcześniej i 3,5 h jasnego światła po pobudce. Przyjęte tempo przesunięcia zegara to ok. 0,6 h/dobę (samo światło, 1,5–2,1 h w 3 dni)<sup class="cite" data-ref="burgess2003"></sup> albo ok. 0,8 h/dobę (z melatoniną 0,5 mg 4,5 h przed snem; 2,5 h w 3 dni)<sup class="cite" data-ref="revell2006,eastman2009"></sup>. Przed lotem na zachód: sen 1 h dziennie później i jasne światło wieczorem; tempo 1 h/dobę to szacunek<sup class="cite" data-ref="eastman2009"></sup>.</li>
+          <li>Po przylocie: przyspieszanie 1 h/dobę (ostrożne założenie)<sup class="cite" data-ref="eastman2009"></sup>, opóźnianie 1,5 h/dobę (zakres 1–2 h, uproszczenie)<sup class="cite" data-ref="eastman2009,jvr2021"></sup>.</li>
+          <li>Melatonina na jet lag: w przeglądzie Cochrane (10 RCT) dawki 0,5–5 mg w porze snu w miejscu docelowym zmniejszały objawy po przelocie przez ≥ 5 stref, zwłaszcza na wschód (NNT = 2)<sup class="cite" data-ref="herxheimer2002"></sup>. AASM ocenia ją jako zalecenie standardowe<sup class="cite" data-ref="morgenthaler2007"></sup>. Opisano przypadki szkody u chorych na padaczkę i osób przyjmujących warfarynę — w takich sytuacjach skonsultuj się z lekarzem<sup class="cite" data-ref="herxheimer2002"></sup>.</li>
+          <li>Kofeina i drzemki łagodzą senność, ale nie przestawiają zegara. Kofeinę pij rano czasu lokalnego, a drzemki rób krótkie i wcześnie<sup class="cite" data-ref="beaumont2004,jvr2021,eastman2009"></sup>.</li>
+          <li>Planer nie zna Twojego chronotypu ani wrażliwości na światło. Zakłada stałe tempo przesuwania zegara, a plany oparte na krzywych odpowiedzi fazowej nie były testowane w terenie<sup class="cite" data-ref="roach2019"></sup>. To ilustracja zasad, a nie porada medyczna.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= KSIĄŻKA + ŹRÓDŁA ================= -->
+<section class="chapter" id="zrodla">
+  <div class="wrap">
+    <div class="kicker">Skąd to wiemy</div>
+    <h2>Źródła i metodologia</h2>
+
+    <div class="card book" style="margin:16px 0 20px">
+      <div class="book-cover">Internal Time<small>Chronotypes, Social Jet Lag, and Why You're So Tired</small><small>Till Roenneberg</small></div>
+      <div>
+        <h4>Till Roenneberg, <em>Internal Time</em> (2012)</h4>
+        <p>Popularnonaukowa książka chronobiologa z Monachium (Harvard University Press, ISBN 978-0-674-06585-7)<sup class="cite" data-ref="roenneberg2012book"></sup>. Opisuje te same idee, na których opiera się rozdział o różnicach: chronotyp mierzony środkiem snu w dni wolne, social jetlag, zegar podążający za słońcem i skutki zmiany czasu. Na tej stronie cytujemy recenzowane prace, w których zespół Roenneberga opublikował te wyniki<sup class="cite" data-ref="roenneberg2003,wittmann2006,roenneberg2007cb,kantermann2007,roenneberg2012"></sup>, a nie samą książkę.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h4>Jak weryfikowano tezy</h4>
+        <p class="small">Każdą tezę sprawdzono w bazie PubMed: w abstrakcie albo, gdy liczby były tylko w pracy, w pełnym tekście z PubMed Central. Tezy, których nie dało się potwierdzić, zostały pominięte albo złagodzone. Przy liczbie zawsze podajemy wielkość próby albo typ dowodu. Badania obserwacyjne pokazują związki, nie przyczyny.</p>
+      </div>
+      <div class="card">
+        <h4>Co jest schematem lub symulacją</h4>
+        <p class="small">Tak oznaczone są: model dwuprocesowy (wartości ilustracyjne), krzywa odpowiedzi fazowej (schemat z potwierdzonych punktów), symulacja 100 osób (rozkład dopasowany do kwartyli z badania) i planer lotu (szacunek). Kalkulator MCTQ i wykresy wieku, światła oraz słońca pokazują dane lub dokładne obliczenia.</p>
+      </div>
+    </div>
+
+    <h3>Bibliografia</h3>
+    <div id="bibliography"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Strona edukacyjna — nie zastępuje porady lekarza. Zaburzenia snu warto skonsultować ze specjalistą medycyny snu.</p>
+  </div>
+</footer>
+
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
