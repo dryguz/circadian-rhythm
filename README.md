@@ -29,7 +29,7 @@ Then open http://localhost:8000.
 | `assets/js/chronotype.js` | MCTQ calculator (MSF, MSFsc, social jetlag) and 100-person simulation |
 | `assets/js/age.js` | chronotype by age and sex (Fischer et al. 2017) |
 | `assets/js/light.js` | schematic phase response curve (light, melatonin) and light intensities |
-| `assets/js/sun.js` | sunrise/sunset in Polish cities under three time regimes |
+| `assets/js/sun.js` | sunrise/sunset in Polish and world cities under three time policies (time zone rules from the browser's IANA database) |
 | `assets/js/jetlag.js` | flight planner (rules from Eastman & Burgess 2009 and others) |
 
 To add a claim: add the source to `refs.js`, and in the text insert `<sup class="cite" data-ref="key"></sup>`. Numbering and the bibliography are generated automatically in order of first use.

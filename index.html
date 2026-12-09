@@ -395,13 +395,13 @@
 
     <div class="card viz-card" style="margin-top:16px">
       <p class="viz-title">Sunrise and sunset through the year</p>
-      <p class="viz-sub">Compare the current system with permanent standard time and permanent daylight saving time. Hover over the chart to see a specific day.</p>
+      <p class="viz-sub">Pick Warsaw, another Polish city or a place elsewhere in the world, and compare its current clock rules with permanent standard time and permanent daylight saving time. Hover over the chart to see a specific day. Places far west of their time zone’s reference meridian (Madrid, Ürümqi on Beijing time, Buenos Aires) get late sunrises and sunsets by the clock; places far east of it get early ones.</p>
       <div class="controls">
         <label class="control">City <select id="sun-city"></select></label>
         <div class="seg" id="sun-regime" role="group" aria-label="Time policy">
           <button type="button" data-r="now" aria-pressed="true">Current</button>
-          <button type="button" data-r="cet" aria-pressed="false">Permanent standard</button>
-          <button type="button" data-r="cest" aria-pressed="false">Permanent daylight saving</button>
+          <button type="button" data-r="std" aria-pressed="false">Permanent standard</button>
+          <button type="button" data-r="dst" aria-pressed="false">Permanent daylight saving</button>
         </div>
         <label class="control">Wake time <output id="sun-wake-out"></output>
           <input id="sun-wake" type="range" min="4" max="9" step="0.25" value="6.5"></label>
@@ -415,7 +415,7 @@
       <p id="sun-noon" class="small" style="margin-top:6px"></p>
       <div class="grid-3" id="sun-stats" style="margin-top:12px"></div>
       <details class="table-view"><summary>Table: selected days</summary><table class="data" id="sun-table"></table></details>
-      <p class="note">Astronomical calculations (NOAA approximation, accurate to about 1–2 min) for 2026. Daylight saving time runs from the last Sunday in March to the last Sunday in October.</p>
+      <p class="note">Astronomical calculations (NOAA approximation, accurate to about 1–2 min) for <span id="sun-year">this year</span>. Clock times follow each place’s official time zone rules from the IANA time zone database built into your browser; in Poland and the rest of the EU, daylight saving time runs from the last Sunday in March to the last Sunday in October. “Permanent standard” and “permanent daylight saving” keep the place’s own winter or summer offset all year; for places that do not change their clocks, only the current system is shown.</p>
     </div>
 
     <h3>The body clock does not change with the clocks</h3>
