@@ -1,17 +1,17 @@
-// Światło: (1) schemat krzywej odpowiedzi fazowej (PRC) dla światła i melatoniny,
-// (2) natężenia światła w skali logarytmicznej.
+// Light: (1) schematic phase response curve (PRC) for light and melatonin,
+// (2) light intensities on a logarithmic scale.
 import { s, h, svgRoot, fmt, fmtDur, mod24, circDiff, bindTip } from './util.js';
 
-const CBT_BEFORE_WAKE = 3; // minimum temperatury ok. 3 h (3–4,5 h) przed pobudką
+const CBT_BEFORE_WAKE = 3; // temperature minimum approx. 3 h (3–4.5 h) before wake-up
 
-// Schemat PRC światła: okresowy, zero w CBTmin, maksima kilka godzin od CBTmin, maks. ok. 2,5 h (6,7 h jasnego światła).
+// Schematic light PRC: periodic, zero at CBTmin, peaks a few hours from CBTmin, max. approx. 2.5 h (6.7 h of bright light).
 const A_LIGHT = 2.5;
 function prcLight(x) {
   const th = (2 * Math.PI * x) / 24;
-  return (A_LIGHT * Math.sin(th) * (1 + 0.6 * Math.cos(th))) / 1.135; // maksima ok. ±4,4 h, w dzień mały efekt
+  return (A_LIGHT * Math.sin(th) * (1 + 0.6 * Math.cos(th))) / 1.135; // peaks at approx. ±4.4 h, small effect during the day
 }
-// Schemat PRC melatoniny 3 mg (kotwice z Burgess 2008, oś względem CBTmin ≈ DLMO + 7 h):
-// maks. przyspieszenie +1,8 h przy −12 h; strefa bez efektu −7…−1 h; maks. opóźnienie −1,3 h przy +4 h.
+// Schematic PRC for 3 mg melatonin (anchors from Burgess 2008, axis relative to CBTmin ≈ DLMO + 7 h):
+// max. advance +1.8 h at −12 h; no-effect zone −7…−1 h; max. delay −1.3 h at +4 h.
 const MEL_ANCHORS = [[-12, 1.8], [-7, 0], [-1, 0], [4, -1.3], [12, 1.8]];
 function prcMel(x) {
   for (let i = 0; i < MEL_ANCHORS.length - 1; i++) {
@@ -50,27 +50,27 @@ export function initPRC() {
     const amp = kind === 'light' ? A_LIGHT : 1.8;
 
     const W = 760, H = 300, m = { l: 122, r: 16, t: 26, b: 44 };
-    const svg = svgRoot(box, W, H, 'Schemat krzywej odpowiedzi fazowej');
-    // oś X: godzina zegarowa, od (cbt − 12) do (cbt + 12)
+    const svg = svgRoot(box, W, H, 'Schematic phase response curve');
+    // X axis: clock time, from (cbt − 12) to (cbt + 12)
     const x = (rel) => m.l + ((rel + 12) / 24) * (W - m.l - m.r);
     const y = (v) => m.t + ((3 - v) / 6) * (H - m.t - m.b);
-    // tło: sen (pobudka − 8 h … pobudka)
+    // background: sleep (wake-up − 8 h … wake-up)
     const sleepStart = circDiff(cbt, wake - 8), sleepEnd = circDiff(cbt, wake);
     s('rect', { x: x(sleepStart), y: m.t, width: x(sleepEnd) - x(sleepStart), height: H - m.t - m.b, style: { fill: 'var(--night-wash)' } }, svg);
-    s('text', { x: (x(sleepStart) + x(sleepEnd)) / 2, y: m.t - 8, 'text-anchor': 'middle', text: 'typowy sen' }, svg);
-    // zero, etykiety stref
+    s('text', { x: (x(sleepStart) + x(sleepEnd)) / 2, y: m.t - 8, 'text-anchor': 'middle', text: 'typical sleep' }, svg);
+    // zero line, zone labels
     s('line', { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), class: 'axisline' }, svg);
-    s('text', { x: m.l - 10, y: y(2) + 4, 'text-anchor': 'end', class: 't-primary', text: 'na wcześniej ↑' }, svg);
-    s('text', { x: m.l - 10, y: y(-2) + 4, 'text-anchor': 'end', class: 't-primary', text: 'na później ↓' }, svg);
-    s('text', { x: m.l - 10, y: y(0) + 4, 'text-anchor': 'end', text: 'brak' }, svg);
+    s('text', { x: m.l - 10, y: y(2) + 4, 'text-anchor': 'end', class: 't-primary', text: 'earlier ↑' }, svg);
+    s('text', { x: m.l - 10, y: y(-2) + 4, 'text-anchor': 'end', class: 't-primary', text: 'later ↓' }, svg);
+    s('text', { x: m.l - 10, y: y(0) + 4, 'text-anchor': 'end', text: 'no shift' }, svg);
     for (let rel = -12; rel <= 12; rel += 3) {
       s('line', { x1: x(rel), x2: x(rel), y1: m.t, y2: H - m.b, class: 'gridline' }, svg);
       s('text', { x: x(rel), y: H - m.b + 16, 'text-anchor': 'middle', class: 'tnum', text: fmt(cbt + rel) }, svg);
     }
-    s('text', { x: x(0), y: H - 8, 'text-anchor': 'middle', class: 't-strong', text: 'minimum temperatury ciała' }, svg);
+    s('text', { x: x(0), y: H - 8, 'text-anchor': 'middle', class: 't-strong', text: 'core body temperature minimum' }, svg);
     s('line', { x1: x(0), x2: x(0), y1: m.t, y2: H - m.b, style: { stroke: 'var(--s-aqua)', strokeWidth: 2 } }, svg);
 
-    // krzywa
+    // curve
     let d = '', area = `M${x(-12)},${y(0)}`;
     for (let rel = -12; rel <= 12.001; rel += 0.1) {
       const v = f(rel);
@@ -82,7 +82,7 @@ export function initPRC() {
     s('path', { d: area, style: { fill: col, opacity: 0.12 } }, svg);
     s('path', { d, fill: 'none', style: { stroke: col, strokeWidth: 2 } }, svg);
 
-    // punkt użytkownika
+    // user's point
     const rel = circDiff(cbt, t);
     const v = f(rel);
     s('line', { x1: x(rel), x2: x(rel), y1: y(0), y2: y(v), style: { stroke: 'var(--text-primary)', strokeWidth: 1 } }, svg);
@@ -99,36 +99,36 @@ export function initPRC() {
     hit.addEventListener('click', () => { timeIn.value = String(Math.round(mod24(cbt + hv.rel) * 4) / 4); draw(); });
     bindTip(hit, () => {
       const vv = f(hv.rel);
-      return [{ l: `${fmt(cbt + hv.rel)} (${hv.rel >= 0 ? '+' : '−'}${fmtDur(Math.abs(hv.rel))} od minimum temperatury)` },
-        { l: describe(vv, amp) }, { l: 'kliknij, aby wybrać tę porę' }];
+      return [{ l: `${fmt(cbt + hv.rel)} (${hv.rel >= 0 ? '+' : '−'}${fmtDur(Math.abs(hv.rel))} from temperature minimum)` },
+        { l: describe(vv, amp) }, { l: 'click to choose this time' }];
     });
 
     verdict.textContent = '';
-    const what = kind === 'light' ? 'Jasne światło' : 'Melatonina 3 mg';
-    verdict.append(h('strong', { text: `${what} o ${fmt(t)}` }), ` przy pobudce o ${fmt(wake)} wypada ${fmtDur(Math.abs(rel))} ${rel < 0 ? 'przed' : 'po'} szacowanym minimum temperatury ciała (${fmt(cbt)}): `, h('strong', { text: describe(v, amp) }), '.');
+    const what = kind === 'light' ? 'Bright light' : 'Melatonin 3 mg';
+    verdict.append(h('strong', { text: `${what} at ${fmt(t)}` }), `, with wake-up at ${fmt(wake)}, falls ${fmtDur(Math.abs(rel))} ${rel < 0 ? 'before' : 'after'} the estimated core body temperature minimum (${fmt(cbt)}): `, h('strong', { text: describe(v, amp) }), '.');
   }
   draw();
 }
 
 function describe(v, amp) {
   const r = Math.abs(v) / amp;
-  if (r < 0.15) return 'prawie nie przesuwa zegara';
-  const strength = r > 0.66 ? 'mocno' : r > 0.33 ? 'umiarkowanie' : 'słabo';
-  return `${strength} przesuwa zegar ${v > 0 ? 'na wcześniej' : 'na później'}`;
+  if (r < 0.15) return 'barely shifts the clock';
+  const strength = r > 0.66 ? 'strongly' : r > 0.33 ? 'moderately' : 'weakly';
+  return `${strength} shifts the clock ${v > 0 ? 'earlier' : 'later'}`;
 }
 
-// ---------- Natężenia światła ----------
+// ---------- Light intensities ----------
 const LUX = [
-  { l: 'Połowa maks. tłumienia melatoniny — najczulsza osoba', v: 6, k: 'sens', ref: 'Phillips 2019' },
-  { l: 'Połowa maks. tłumienia melatoniny — przeciętnie', v: 24.6, k: 'sens', ref: 'Phillips 2019' },
-  { l: 'Połowa maks. przesunięcia zegara nocą', v: 100, k: 'sens', ref: 'Zeitzer 2000' },
-  { l: 'Typowy pokój', v: 200, k: 'exp', ref: 'Roenneberg 2019' },
-  { l: 'Połowa maks. tłumienia melatoniny — najmniej czuła osoba', v: 350, k: 'sens', ref: 'Phillips 2019' },
-  { l: 'Średnio w ciągu dnia, zwykłe życie, zima', v: 752, k: 'exp', ref: 'Stothard 2017' },
-  { l: 'Średnio w ciągu dnia, zwykłe życie, lato', v: 979, k: 'exp', ref: 'Wright 2013' },
-  { l: 'Średnio w ciągu dnia, biwak, lato', v: 4487, k: 'exp', ref: 'Wright 2013' },
-  { l: 'Średnio w ciągu dnia, biwak, zima', v: 10297, k: 'exp', ref: 'Stothard 2017' },
-  { l: 'Niebo w południe', v: 100000, k: 'exp', ref: 'Roenneberg 2019', gt: true },
+  { l: 'Half-max. melatonin suppression — most sensitive person', v: 6, k: 'sens', ref: 'Phillips 2019' },
+  { l: 'Half-max. melatonin suppression — average person', v: 24.6, k: 'sens', ref: 'Phillips 2019' },
+  { l: 'Half-max. clock shift at night', v: 100, k: 'sens', ref: 'Zeitzer 2000' },
+  { l: 'Typical room', v: 200, k: 'exp', ref: 'Roenneberg 2019' },
+  { l: 'Half-max. melatonin suppression — least sensitive person', v: 350, k: 'sens', ref: 'Phillips 2019' },
+  { l: 'Daytime average, everyday life, winter', v: 752, k: 'exp', ref: 'Stothard 2017' },
+  { l: 'Daytime average, everyday life, summer', v: 979, k: 'exp', ref: 'Wright 2013' },
+  { l: 'Daytime average, camping, summer', v: 4487, k: 'exp', ref: 'Wright 2013' },
+  { l: 'Daytime average, camping, winter', v: 10297, k: 'exp', ref: 'Stothard 2017' },
+  { l: 'Sky at noon', v: 100000, k: 'exp', ref: 'Roenneberg 2019', gt: true },
 ];
 
 export function initLux() {
@@ -136,21 +136,21 @@ export function initLux() {
   if (!box) return;
   const W = 760, rowH = 28, m = { l: 360, r: 70, t: 10, b: 34 };
   const H = m.t + m.b + LUX.length * rowH;
-  const svg = svgRoot(box, W, H, 'Natężenia światła i progi wrażliwości zegara, skala logarytmiczna');
+  const svg = svgRoot(box, W, H, 'Light intensities and circadian sensitivity thresholds, logarithmic scale');
   const lx0 = 0, lx1 = 5.2; // log10
   const x = (v) => m.l + ((Math.log10(v) - lx0) / (lx1 - lx0)) * (W - m.l - m.r);
   [1, 10, 100, 1000, 10000, 100000].forEach((v) => {
     s('line', { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, class: 'gridline' }, svg);
-    s('text', { x: x(v), y: H - m.b + 16, 'text-anchor': 'middle', class: 'tnum', text: v.toLocaleString('pl-PL') }, svg);
+    s('text', { x: x(v), y: H - m.b + 16, 'text-anchor': 'middle', class: 'tnum', text: v.toLocaleString('en-US') }, svg);
   });
-  s('text', { x: (m.l + W - m.r) / 2, y: H - 4, 'text-anchor': 'middle', text: 'luksy (skala logarytmiczna)' }, svg);
+  s('text', { x: (m.l + W - m.r) / 2, y: H - 4, 'text-anchor': 'middle', text: 'lux (logarithmic scale)' }, svg);
   LUX.forEach((d, i) => {
     const yy = m.t + i * rowH + rowH / 2;
     s('text', { x: m.l - 10, y: yy + 4, 'text-anchor': 'end', class: 't-primary', text: d.l }, svg);
     const col = d.k === 'exp' ? 'var(--s-orange)' : 'var(--s-violet)';
     s('circle', { cx: x(d.v), cy: yy, r: 5, style: { fill: col, stroke: 'var(--surface-1)', strokeWidth: 2 } }, svg);
-    s('text', { x: x(d.v) + 10, y: yy + 4, class: 'tnum', text: `${d.gt ? '>' : ''}${Math.round(d.v).toLocaleString('pl-PL')} lx` }, svg);
+    s('text', { x: x(d.v) + 10, y: yy + 4, class: 'tnum', text: `${d.gt ? '>' : ''}${Math.round(d.v).toLocaleString('en-US')} lx` }, svg);
     const hit = s('rect', { x: 0, y: yy - rowH / 2, width: W, height: rowH, class: 'hit' }, svg);
-    bindTip(hit, () => [{ v: `${d.gt ? '>' : ''}${Math.round(d.v).toLocaleString('pl-PL')} lx`, l: d.l }, { l: `Źródło: ${d.ref}` }]);
+    bindTip(hit, () => [{ v: `${d.gt ? '>' : ''}${Math.round(d.v).toLocaleString('en-US')} lx`, l: d.l }, { l: `Source: ${d.ref}` }]);
   });
 }

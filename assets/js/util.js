@@ -1,9 +1,9 @@
-// Wspólne narzędzia: SVG, czas, tooltip, przypisy.
+// Shared utilities: SVG, time, tooltip, citations.
 import { REFS } from './refs.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 
-/** Tworzy element SVG. attrs.style może być obiektem lub stringiem; attrs.text ustawia textContent. */
+/** Creates an SVG element. attrs.style may be an object or a string; attrs.text sets textContent. */
 export function s(tag, attrs = {}, parent) {
   const el = document.createElementNS(SVGNS, tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -17,7 +17,7 @@ export function s(tag, attrs = {}, parent) {
   return el;
 }
 
-/** Tworzy element HTML. */
+/** Creates an HTML element. */
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -42,11 +42,11 @@ export function svgRoot(container, w, hgt, label) {
   return root;
 }
 
-// ---------- Czas ----------
-/** Normalizuje godzinę do [0,24). */
+// ---------- Time ----------
+/** Normalizes an hour to [0,24). */
 export const mod24 = (x) => ((x % 24) + 24) % 24;
 
-/** 7.5 -> "07:30"; obsługuje wartości ujemne i > 24. */
+/** 7.5 -> "07:30"; handles negative values and values > 24. */
 export function fmt(hours) {
   let m = Math.round(mod24(hours) * 60);
   if (m === 1440) m = 0;
@@ -54,7 +54,7 @@ export function fmt(hours) {
   return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
 }
 
-/** Czas trwania w h -> "7 h 30 min". */
+/** Duration in hours -> "7 h 30 min". */
 export function fmtDur(hours) {
   const sign = hours < 0 ? '−' : '';
   let m = Math.round(Math.abs(hours) * 60);
@@ -70,7 +70,7 @@ export function parseTime(str) {
   return hh + (mm || 0) / 60;
 }
 
-/** Różnica b − a w godzinach na okręgu doby, w zakresie (−12, 12]. */
+/** Difference b − a in hours on the 24-hour circle, in the range (−12, 12]. */
 export function circDiff(a, b) {
   let d = mod24(b - a);
   if (d > 12) d -= 24;
@@ -86,7 +86,7 @@ function tipNode() {
   }
   return tipEl;
 }
-/** rows: [{v: 'wartość', l: 'etykieta'}] lub string. */
+/** rows: [{v: 'value', l: 'label'}] or a string. */
 export function showTip(evt, rows) {
   const t = tipNode();
   t.textContent = '';
@@ -110,7 +110,7 @@ export function showTip(evt, rows) {
 }
 export function hideTip() { tipNode().classList.remove('show'); }
 
-/** Podpina tooltip pod element (hover + focus klawiatury). */
+/** Attaches a tooltip to an element (hover + keyboard focus). */
 export function bindTip(el, rowsFn) {
   el.setAttribute('tabindex', '0');
   el.addEventListener('pointermove', (e) => showTip(e, rowsFn()));
@@ -122,14 +122,14 @@ export function bindTip(el, rowsFn) {
   el.addEventListener('blur', hideTip);
 }
 
-// ---------- Przypisy ----------
-const order = [];           // klucze w kolejności pierwszego użycia
-const num = new Map();      // klucz -> numer
-let bibTarget = null;       // gdzie wyrenderowano bibliografię
+// ---------- Citations ----------
+const order = [];           // keys in order of first use
+const num = new Map();      // key -> number
+let bibTarget = null;       // where the bibliography was rendered
 let bibQueued = false;
 
 function numberFor(key) {
-  if (!REFS[key]) { console.warn('Brak źródła:', key); return '?'; }
+  if (!REFS[key]) { console.warn('Missing source:', key); return '?'; }
   if (!num.has(key)) {
     order.push(key); num.set(key, order.length);
     if (bibTarget && !bibQueued) {
@@ -145,7 +145,7 @@ function shortRef(key) {
   return r ? `${r.authors} (${r.year}). ${r.title}. ${r.journal}.` : key;
 }
 
-/** Zwraca <sup class="cite"> dla listy kluczy. */
+/** Returns a <sup class="cite"> for a list of keys. */
 export function cite(...keys) {
   const sup = h('sup', { class: 'cite' });
   sup.appendChild(document.createTextNode('['));
@@ -158,7 +158,7 @@ export function cite(...keys) {
   return sup;
 }
 
-/** Zamienia statyczne <sup class="cite" data-ref="a,b"> na numerowane odnośniki. */
+/** Replaces static <sup class="cite" data-ref="a,b"> with numbered links. */
 export function processCitations(root = document) {
   root.querySelectorAll('sup.cite[data-ref]').forEach((el) => {
     const keys = el.dataset.ref.split(',').map((x) => x.trim()).filter(Boolean);
@@ -187,8 +187,8 @@ export function renderBibliography(target) {
   target.appendChild(ol);
 }
 
-// ---------- Inne ----------
-/** Deterministyczny generator pseudolosowy (mulberry32). */
+// ---------- Other ----------
+/** Deterministic pseudorandom number generator (mulberry32). */
 export function rng(seed = 1) {
   let a = seed >>> 0;
   return () => {
@@ -199,13 +199,13 @@ export function rng(seed = 1) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-/** Losowanie z rozkładu normalnego (Box–Muller). */
+/** Draws from a normal distribution (Box–Muller). */
 export function gauss(rand) {
   const u = Math.max(rand(), 1e-9), v = rand();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-/** Uruchamia render(), gdy element wejdzie w widok (oszczędza pracę na starcie). */
+/** Runs fn() when the element scrolls into view (saves work at startup). */
 export function onVisible(el, fn) {
   if (!('IntersectionObserver' in window)) return fn();
   const io = new IntersectionObserver((ents) => {

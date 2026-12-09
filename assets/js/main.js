@@ -7,10 +7,10 @@ import { initPRC, initLux } from './light.js';
 import { initSun } from './sun.js';
 import { initJetlag } from './jetlag.js';
 
-// Motyw: auto -> ciemny -> jasny
+// Theme: auto -> dark -> light
 const root = document.documentElement;
 const btn = document.getElementById('theme-toggle');
-const labels = { auto: 'Motyw: auto', dark: 'Motyw: ciemny', light: 'Motyw: jasny' };
+const labels = { auto: 'Theme: auto', dark: 'Theme: dark', light: 'Theme: light' };
 function applyTheme(t) {
   if (t === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
   btn.textContent = labels[t];
@@ -23,17 +23,17 @@ btn.addEventListener('click', () => {
   applyTheme(theme);
 });
 
-// Przypisy: numeracja w kolejności występowania w dokumencie
+// Citations: numbered in order of appearance in the document
 processCitations();
 
-// Moduły interaktywne (każdy w try, żeby błąd jednego nie blokował reszty)
+// Interactive modules (each in its own try so that an error in one does not block the rest)
 for (const init of [initClock, initTwoProcess, initChronotype, initPopulation, initAge, initPRC, initLux, initSun, initJetlag]) {
   try { init(); } catch (e) { console.error(init.name, e); }
 }
 
 renderBibliography(document.getElementById('bibliography'));
 
-// Podświetlanie aktywnej sekcji w nawigacji
+// Highlight the active section in the navigation
 const links = [...document.querySelectorAll('.topnav nav a')];
 const io = new IntersectionObserver((ents) => {
   ents.forEach((e) => {
