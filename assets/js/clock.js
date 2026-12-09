@@ -1,12 +1,12 @@
-// Tarcza 24 h: typowe wydarzenia fizjologiczne względem pory snu.
-// Przesunięcia fazowe (w h) względem zaśnięcia / pobudki — wg źródeł podanych w index.html.
+// 24-hour dial: typical physiological events relative to sleep timing.
+// Phase offsets (in h) relative to sleep onset / wake-up — per the sources cited in index.html.
 import { s, h, svgRoot, fmt, mod24, bindTip } from './util.js';
 
 export const PHASE = {
-  dlmoBeforeSleep: 2,      // DLMO ok. 2 h przed zwykłym zaśnięciem
-  tminBeforeWake: 3,       // minimum temperatury głębokiej ok. 3–4,5 h przed pobudką (przyjęto 3 h)
-  carAfterWake: 0.5,       // szczyt kortyzolu ok. 30–45 min po przebudzeniu
-  wmzStart: 3, wmzEnd: 1,  // strefa utrzymania czuwania: ok. 3–1 h przed zaśnięciem
+  dlmoBeforeSleep: 2,      // DLMO approx. 2 h before habitual sleep onset
+  tminBeforeWake: 3,       // core body temperature minimum approx. 3–4.5 h before wake-up (3 h assumed)
+  carAfterWake: 0.5,       // cortisol peak approx. 30–45 min after waking
+  wmzStart: 3, wmzEnd: 1,  // wake maintenance zone: approx. 3–1 h before sleep onset
 };
 
 export function initClock() {
@@ -26,17 +26,17 @@ export function initClock() {
     wakeOut.textContent = fmt(wake);
     durOut.textContent = `${dur} h`;
     const ev = [
-      { t: sleep, name: 'Zasypianie', d: 'Początek głównego snu.', k: 'sleep' },
-      { t: wake, name: 'Pobudka', d: 'Koniec snu.', k: 'sleep' },
-      { t: mod24(sleep - PHASE.dlmoBeforeSleep), name: 'Start melatoniny (DLMO)', d: 'Melatonina w ślinie zaczyna rosnąć (mierzona w przyciemnionym świetle) — znacznik „biologicznego wieczoru”. Średnio ok. 2 h przed zaśnięciem, ale z dużą zmiennością między ludźmi.', k: 'mel' },
-      { t: mod24(wake - PHASE.tminBeforeWake), name: 'Minimum temperatury ciała', d: 'Najniższa temperatura głęboka, zwykle 3–4,5 h przed pobudką; w pobliżu — najsłabsza czujność. Punkt zwrotny dla działania światła.', k: 'temp' },
-      { t: mod24(wake + PHASE.carAfterWake), name: 'Szczyt kortyzolu po przebudzeniu', d: 'Kortyzol w ślinie rośnie zwykle o 50–75% w ciągu 30 min po przebudzeniu.', k: 'cort' },
-      { t: mod24(sleep - PHASE.wmzStart), t2: mod24(sleep - PHASE.wmzEnd), name: 'Strefa utrzymania czuwania', d: 'Ok. 1–3 h przed zwykłą porą snu zegar najmocniej podtrzymuje czuwanie — zaśnięcie jest wtedy najtrudniejsze.', k: 'wmz' },
+      { t: sleep, name: 'Sleep onset', d: 'Start of the main sleep period.', k: 'sleep' },
+      { t: wake, name: 'Wake-up', d: 'End of sleep.', k: 'sleep' },
+      { t: mod24(sleep - PHASE.dlmoBeforeSleep), name: 'Melatonin onset (DLMO)', d: 'Salivary melatonin starts to rise (measured in dim light) — a marker of “biological evening”. On average about 2 h before sleep onset, but with large variation between people.', k: 'mel' },
+      { t: mod24(wake - PHASE.tminBeforeWake), name: 'Core body temperature minimum', d: 'Lowest core temperature, usually 3–4.5 h before wake-up; alertness is at its lowest around this time. The turning point for the effect of light.', k: 'temp' },
+      { t: mod24(wake + PHASE.carAfterWake), name: 'Cortisol awakening peak', d: 'Salivary cortisol typically rises by 50–75% within 30 min of waking.', k: 'cort' },
+      { t: mod24(sleep - PHASE.wmzStart), t2: mod24(sleep - PHASE.wmzEnd), name: 'Wake maintenance zone', d: 'About 1–3 h before habitual bedtime the circadian clock promotes wakefulness most strongly — falling asleep is hardest then.', k: 'wmz' },
     ];
 
     const S = 380, c = S / 2, R = 150;
-    const svg = svgRoot(box, S, S, 'Tarcza dobowa z typowymi wydarzeniami fizjologicznymi');
-    const ang = (t) => (mod24(t) / 24) * 2 * Math.PI - Math.PI / 2; // północ na górze
+    const svg = svgRoot(box, S, S, '24-hour dial with typical physiological events');
+    const ang = (t) => (mod24(t) / 24) * 2 * Math.PI - Math.PI / 2; // midnight at the top
     const pt = (t, r) => [c + r * Math.cos(ang(t)), c + r * Math.sin(ang(t))];
     const arc = (t0, t1, r) => {
       const len = mod24(t1 - t0);
@@ -44,11 +44,11 @@ export function initClock() {
       return `M${x0},${y0} A${r},${r} 0 ${len > 12 ? 1 : 0} 1 ${x1},${y1}`;
     };
     s('circle', { cx: c, cy: c, r: R, style: { fill: 'var(--surface-2)' } }, svg);
-    // łuk snu
+    // sleep arc
     s('path', { d: arc(sleep, wake, R - 14), fill: 'none', style: { stroke: 'var(--s-violet)', strokeWidth: 22, strokeLinecap: 'butt', opacity: 0.9 } }, svg);
-    // strefa czuwania
+    // wake maintenance zone
     s('path', { d: arc(mod24(sleep - PHASE.wmzStart), mod24(sleep - PHASE.wmzEnd), R - 14), fill: 'none', style: { stroke: 'var(--s-yellow)', strokeWidth: 22, opacity: 0.55 } }, svg);
-    // godziny
+    // hours
     for (let t = 0; t < 24; t++) {
       const [x0, y0] = pt(t, R + 2), [x1, y1] = pt(t, R + (t % 6 === 0 ? 12 : 7));
       s('line', { x1: x0, y1: y0, x2: x1, y2: y1, class: 'axisline' }, svg);
@@ -59,7 +59,7 @@ export function initClock() {
     }
     const colors = { sleep: 'var(--s-violet)', mel: 'var(--s-blue)', temp: 'var(--s-aqua)', cort: 'var(--s-orange)', wmz: 'var(--s-yellow)' };
     ev.forEach((e) => {
-      if (e.t2 !== undefined) { // strefa: tylko łuk, z obszarem najechania
+      if (e.t2 !== undefined) { // zone: arc only, with a hover area
         const [hx, hy] = pt((e.t + mod24(e.t2 - e.t) / 2), R - 14);
         bindTip(s('circle', { cx: hx, cy: hy, r: 16, class: 'hit' }, svg), () => [{ v: `${fmt(e.t)}–${fmt(e.t2)}`, l: e.name }, { l: e.d }]);
         return;
@@ -72,8 +72,8 @@ export function initClock() {
       bindTip(hit, () => [{ v: fmt(e.t), l: e.name }, { l: e.d }]);
       void dot;
     });
-    s('text', { x: c, y: c - 6, 'text-anchor': 'middle', class: 't-strong', style: { fontSize: '15px' }, text: `sen ${fmt(sleep)}–${fmt(wake)}` }, svg);
-    s('text', { x: c, y: c + 14, 'text-anchor': 'middle', text: 'najedź na punkty' }, svg);
+    s('text', { x: c, y: c - 6, 'text-anchor': 'middle', class: 't-strong', style: { fontSize: '15px' }, text: `sleep ${fmt(sleep)}–${fmt(wake)}` }, svg);
+    s('text', { x: c, y: c + 14, 'text-anchor': 'middle', text: 'hover over the dots' }, svg);
 
     list.textContent = '';
     ev.slice().sort((a, b) => mod24(a.t - wake) - mod24(b.t - wake)).forEach((e) => {

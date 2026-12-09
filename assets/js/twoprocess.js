@@ -1,10 +1,10 @@
-// Model dwuprocesowy (Borbély 1982): proces S (presja snu) i proces C (zegar).
-// Stałe czasowe S: wartości ilustracyjne z zakresu zmierzonego u ludzi
-// (Rusterholz i in. 2010: narastanie 14,1–26,4 h, zanik 1,2–2,9 h).
+// Two-process model (Borbély 1982): process S (sleep pressure) and process C (circadian clock).
+// Time constants of S: illustrative values within the range measured in humans
+// (Rusterholz et al. 2010: build-up 14.1–26.4 h, decay 1.2–2.9 h).
 import { s, svgRoot, fmt, bindTip } from './util.js';
 
-export const TAU_RISE = 18;  // h, narastanie S w czuwaniu
-export const TAU_FALL = 2.5; // h, zanik S we śnie
+export const TAU_RISE = 18;  // h, build-up of S while awake
+export const TAU_FALL = 2.5; // h, decay of S during sleep
 
 export function initTwoProcess() {
   const box = document.getElementById('tp-chart');
@@ -21,19 +21,19 @@ export function initTwoProcess() {
   bedIn.addEventListener('input', draw);
 
   function simulate(bed) {
-    // 3 doby od 7:00 dnia 1. Sen trwa 8 h od 'bed'. Scenariusz 'allnighter': brak snu w nocy 1.
+    // 3 days from 07:00 on day 1. Sleep lasts 8 h from 'bed'. Scenario 'allnighter': no sleep on night 1.
     const start = 7, hours = 72, dt = 0.1;
-    let S = 0.25; // jednostki względne; 2 doby rozbiegu, żeby wejść w stan ustalony
+    let S = 0.25; // relative units; 2-day run-in to reach steady state
     const out = [];
     for (let t = -48; t <= hours + 1e-9; t += dt) {
       const clock = start + t;
       const sinceBed = ((clock - bed) % 24 + 24) % 24;
       let asleep = sinceBed < 8;
-      if (scenario === 'allnighter' && t >= 0 && clock >= bed && clock < bed + 8) asleep = false; // zarwana pierwsza noc
+      if (scenario === 'allnighter' && t >= 0 && clock >= bed && clock < bed + 8) asleep = false; // first night without sleep
       if (asleep) S = S * Math.exp(-dt / TAU_FALL);
       else S = 1 - (1 - S) * Math.exp(-dt / TAU_RISE);
-      // Proces C: sygnał czuwania od zegara; maksimum wieczorem (ok. 2–3 h przed zwykłym snem),
-      // minimum ok. 2 h przed zwykłą pobudką. Zwykły sen przyjęty jako 23:00–7:00.
+      // Process C: circadian wake signal; maximum in the evening (approx. 2–3 h before habitual sleep),
+      // minimum approx. 2 h before habitual wake-up. Habitual sleep assumed to be 23:00–07:00.
       const C = 0.5 + 0.22 * Math.cos((2 * Math.PI * (clock - 20.5)) / 24);
       if (t >= -1e-9) out.push({ t, clock, S, C, asleep });
     }
@@ -45,11 +45,11 @@ export function initTwoProcess() {
     bedOut.textContent = fmt(bed);
     const data = simulate(bed);
     const W = 760, H = 300, m = { l: 64, r: 16, t: 16, b: 34 };
-    const svg = svgRoot(box, W, H, 'Model dwuprocesowy: presja snu i sygnał zegara');
+    const svg = svgRoot(box, W, H, 'Two-process model: sleep pressure and circadian signal');
     const x = (t) => m.l + (t / 72) * (W - m.l - m.r);
     const y = (v) => H - m.b - v * (H - m.t - m.b);
 
-    // pasy snu
+    // sleep bands
     let segStart = null;
     data.forEach((p, i) => {
       if (p.asleep && segStart === null) segStart = p.t;
@@ -58,23 +58,23 @@ export function initTwoProcess() {
         segStart = null;
       }
     });
-    // oś X: godziny zegarowe co 6 h
+    // X axis: clock time every 6 h
     for (let t = 0; t <= 72; t += 6) {
       s('line', { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, class: 'gridline' }, svg);
       s('text', { x: x(t), y: H - m.b + 16, 'text-anchor': 'middle', class: 'tnum', text: fmt(7 + t) }, svg);
     }
     s('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: 'axisline' }, svg);
-    s('text', { x: m.l - 6, y: y(1) + 4, 'text-anchor': 'end', text: 'wysoko' }, svg);
-    s('text', { x: m.l - 6, y: y(0) + 4, 'text-anchor': 'end', text: 'nisko' }, svg);
+    s('text', { x: m.l - 6, y: y(1) + 4, 'text-anchor': 'end', text: 'high' }, svg);
+    s('text', { x: m.l - 6, y: y(0) + 4, 'text-anchor': 'end', text: 'low' }, svg);
 
     const path = (key) => data.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p[key]).toFixed(1)}`).join('');
     s('path', { d: path('C'), fill: 'none', style: { stroke: 'var(--s-orange)', strokeWidth: 2 } }, svg);
     s('path', { d: path('S'), fill: 'none', style: { stroke: 'var(--s-blue)', strokeWidth: 2, strokeLinejoin: 'round' } }, svg);
 
-    // maks. presja
+    // max. pressure
     const peak = data.reduce((a, b) => (b.S > a.S ? b : a));
     s('circle', { cx: x(peak.t), cy: y(peak.S), r: 4, style: { fill: 'var(--s-blue)', stroke: 'var(--surface-1)', strokeWidth: 2 } }, svg);
-    s('text', { x: x(peak.t) + 8, y: y(peak.S) - 6, class: 't-strong', text: `szczyt presji snu ${fmt(peak.clock)}` }, svg);
+    s('text', { x: x(peak.t) + 8, y: y(peak.S) - 6, class: 't-strong', text: `sleep pressure peak ${fmt(peak.clock)}` }, svg);
 
     const cross = s('line', { y1: m.t, y2: H - m.b, class: 'axisline', style: { opacity: 0 } }, svg);
     const hit = s('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, class: 'hit' }, svg);
@@ -87,9 +87,9 @@ export function initTwoProcess() {
     });
     hit.addEventListener('pointerleave', () => { cross.style.opacity = 0; });
     bindTip(hit, () => [
-      { l: `${fmt(cur.clock)} · ${cur.asleep ? 'sen' : 'czuwanie'}` },
-      { v: (cur.S * 100).toFixed(0) + '%', l: 'presja snu (S)' },
-      { v: (cur.C * 100).toFixed(0) + '%', l: 'sygnał czuwania z zegara (C)' },
+      { l: `${fmt(cur.clock)} · ${cur.asleep ? 'asleep' : 'awake'}` },
+      { v: (cur.S * 100).toFixed(0) + '%', l: 'sleep pressure (S)' },
+      { v: (cur.C * 100).toFixed(0) + '%', l: 'circadian wake signal (C)' },
     ]);
   }
   draw();

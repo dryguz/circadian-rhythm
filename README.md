@@ -1,35 +1,35 @@
-# Zegar wewnętrzny — rytm okołodobowy człowieka
+# Body Clock — the human circadian rhythm
 
-Interaktywna strona (GitHub Pages) o rytmie okołodobowym: jak działa zegar biologiczny, jak różnią się ludzie (chronotypy, social jetlag), jak zegar zmienia się z wiekiem, co go nastawia i rozstraja, jak działa zmiana czasu i jak zaplanować lot przez strefy czasowe.
+An interactive website (GitHub Pages) about the circadian rhythm: how the body clock works, how people differ (chronotypes, social jetlag), how the clock changes with age, what sets it and what disrupts it, how daylight saving time changes work, and how to plan a flight across time zones.
 
-Każda teza na stronie ma przypis do recenzowanej pracy (PubMed: PMID + DOI). Schematy i symulacje są oznaczone na wykresach.
+Every claim on the site has a citation to a peer-reviewed paper (PubMed: PMID + DOI). Schematics and simulations are labelled as such on the charts.
 
-## Uruchomienie
+## Running
 
-Strona jest statyczna, bez kroku budowania.
+The site is static, with no build step.
 
 - **GitHub Pages:** Settings → Pages → Source: *Deploy from a branch* → branch `main`, folder `/ (root)`.
-- **Lokalnie:** moduły ES wymagają serwera HTTP (nie `file://`):
+- **Locally:** ES modules require an HTTP server (not `file://`):
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Następnie otwórz http://localhost:8000.
+Then open http://localhost:8000.
 
-## Struktura
+## Structure
 
-| Plik | Zawartość |
+| File | Contents |
 |---|---|
-| `index.html` | treść i układ rozdziałów; przypisy jako `<sup class="cite" data-ref="klucz">` |
-| `assets/js/refs.js` | bibliografia (klucz → autorzy, rok, tytuł, czasopismo, DOI, PMID, typ dowodu) |
-| `assets/js/util.js` | SVG, formatowanie czasu, tooltipy, numeracja przypisów i bibliografia |
-| `assets/js/clock.js` | tarcza doby: DLMO, minimum temperatury, kortyzol, strefa czuwania |
-| `assets/js/twoprocess.js` | model dwuprocesowy (presja snu S i zegar C) |
-| `assets/js/chronotype.js` | kalkulator MCTQ (MSF, MSFsc, social jetlag) i symulacja 100 osób |
-| `assets/js/age.js` | chronotyp a wiek i płeć (Fischer i in. 2017) |
-| `assets/js/light.js` | schemat krzywej odpowiedzi fazowej (światło, melatonina) i natężenia światła |
-| `assets/js/sun.js` | wschody/zachody słońca w polskich miastach przy trzech reżimach czasu |
-| `assets/js/jetlag.js` | planer lotu (reguły Eastman & Burgess 2009 i in.) |
+| `index.html` | text and chapter layout; citations as `<sup class="cite" data-ref="key">` |
+| `assets/js/refs.js` | bibliography (key → authors, year, title, journal, DOI, PMID, evidence type) |
+| `assets/js/util.js` | SVG, time formatting, tooltips, citation numbering and bibliography |
+| `assets/js/clock.js` | 24-hour dial: DLMO, core body temperature minimum, cortisol, wake maintenance zone |
+| `assets/js/twoprocess.js` | two-process model (sleep pressure S and circadian clock C) |
+| `assets/js/chronotype.js` | MCTQ calculator (MSF, MSFsc, social jetlag) and 100-person simulation |
+| `assets/js/age.js` | chronotype by age and sex (Fischer et al. 2017) |
+| `assets/js/light.js` | schematic phase response curve (light, melatonin) and light intensities |
+| `assets/js/sun.js` | sunrise/sunset in Polish cities under three time regimes |
+| `assets/js/jetlag.js` | flight planner (rules from Eastman & Burgess 2009 and others) |
 
-Żeby dodać tezę: dopisz źródło do `refs.js`, a w tekście wstaw `<sup class="cite" data-ref="klucz"></sup>`. Numeracja i bibliografia generują się automatycznie w kolejności pierwszego użycia.
+To add a claim: add the source to `refs.js`, and in the text insert `<sup class="cite" data-ref="key"></sup>`. Numbering and the bibliography are generated automatically in order of first use.
