@@ -140,19 +140,19 @@ function numberFor(key) {
   return num.get(key);
 }
 
-function shortRef(key) {
-  const r = REFS[key];
-  return r ? `${r.authors} (${r.year}). ${r.title}. ${r.journal}.` : key;
-}
 
-/** Returns a <sup class="cite"> for a list of keys. */
+/** Returns a <sup class="cite"> for a list of keys. Clicking a number opens the source in a popover. */
 export function cite(...keys) {
   const sup = h('sup', { class: 'cite' });
   sup.appendChild(document.createTextNode('['));
   keys.flat().forEach((k, i) => {
     if (i) sup.appendChild(document.createTextNode(','));
     const n = numberFor(k);
-    sup.appendChild(h('a', { href: `#ref-${k}`, title: shortRef(k), text: String(n) }));
+    const r = REFS[k];
+    sup.appendChild(h('a', {
+      href: `#ref-${k}`, text: String(n), 'data-key': k, 'aria-haspopup': 'dialog',
+      'aria-label': r ? `Source ${n}: ${r.authors} (${r.year})` : `Source ${n}`,
+    }));
   });
   sup.appendChild(document.createTextNode(']'));
   return sup;
@@ -166,25 +166,77 @@ export function processCitations(root = document) {
   });
 }
 
+/** Appends one formatted reference (authors, title, journal, links, evidence type) to el. */
+function refEntry(key, el) {
+  const r = REFS[key];
+  el.appendChild(document.createTextNode(`${r.authors} (${r.year}). `));
+  el.appendChild(h('em', { text: r.title }));
+  el.appendChild(document.createTextNode(`. ${r.journal}. `));
+  const links = [];
+  if (r.doi) links.push(h('a', { href: `https://doi.org/${r.doi}`, rel: 'noopener', text: `doi:${r.doi}` }));
+  if (r.pmid) links.push(h('a', { href: `https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/`, rel: 'noopener', text: `PMID ${r.pmid}` }));
+  if (r.url) links.push(h('a', { href: r.url, rel: 'noopener', text: 'link' }));
+  links.forEach((a, i) => { if (i) el.appendChild(document.createTextNode(' · ')); el.appendChild(a); });
+  if (r.type) el.appendChild(h('span', { class: 'ev', text: r.type }));
+}
+
 export function renderBibliography(target) {
   bibTarget = target;
   target.textContent = '';
   const ol = h('ol', { class: 'refs' });
   for (const key of order) {
-    const r = REFS[key];
     const li = h('li', { id: `ref-${key}` });
-    li.appendChild(document.createTextNode(`${r.authors} (${r.year}). `));
-    li.appendChild(h('em', { text: r.title }));
-    li.appendChild(document.createTextNode(`. ${r.journal}. `));
-    const links = [];
-    if (r.doi) links.push(h('a', { href: `https://doi.org/${r.doi}`, rel: 'noopener', text: `doi:${r.doi}` }));
-    if (r.pmid) links.push(h('a', { href: `https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/`, rel: 'noopener', text: `PMID ${r.pmid}` }));
-    if (r.url) links.push(h('a', { href: r.url, rel: 'noopener', text: 'link' }));
-    links.forEach((a, i) => { if (i) li.appendChild(document.createTextNode(' · ')); li.appendChild(a); });
-    if (r.type) li.appendChild(h('span', { class: 'ev', text: r.type }));
+    refEntry(key, li);
     ol.appendChild(li);
   }
   target.appendChild(ol);
+}
+
+// ---------- Citation popover ----------
+let pop = null;      // the open popover
+let popFor = null;   // the footnote link it belongs to
+
+function closeCitePop(returnFocus) {
+  if (!pop) return;
+  pop.remove();
+  if (returnFocus && popFor) popFor.focus();
+  pop = null; popFor = null;
+}
+
+function openCitePop(a) {
+  const key = a.dataset.key;
+  if (popFor === a) { closeCitePop(true); return; }
+  closeCitePop();
+  if (!REFS[key]) return;
+  pop = h('div', { class: 'cite-pop', role: 'dialog', 'aria-label': `Source ${num.get(key)}`, tabindex: '-1' });
+  const body = h('p', {}, h('span', { class: 'cp-num', text: `[${num.get(key)}] ` }));
+  refEntry(key, body);
+  pop.append(body, h('a', { class: 'cp-all', href: `#ref-${key}`, text: 'Show in the reference list' }));
+  document.body.appendChild(pop);
+  // Place under the number (or above it when there is no room), within the viewport.
+  const rc = a.getBoundingClientRect();
+  const w = pop.offsetWidth, ph = pop.offsetHeight;
+  const vw = document.documentElement.clientWidth;
+  const left = Math.max(8, Math.min(rc.left - 16, vw - w - 8)) + window.scrollX;
+  const below = rc.bottom + 8 + ph <= window.innerHeight || rc.top < ph + 16;
+  const top = (below ? rc.bottom + 8 : rc.top - ph - 8) + window.scrollY;
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+  popFor = a;
+  pop.focus({ preventScroll: true });
+}
+
+/** Footnote numbers open a popover with the source instead of jumping to the reference list. */
+export function initCitePopovers() {
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('sup.cite a[data-key]');
+    if (a) { e.preventDefault(); openCitePop(a); return; }
+    if (!pop) return;
+    if (e.target.closest('.cp-all') || !e.target.closest('.cite-pop')) closeCitePop();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop) closeCitePop(true); });
+  window.addEventListener('resize', () => closeCitePop());
+  window.addEventListener('hashchange', () => closeCitePop());
 }
 
 // ---------- Other ----------
