@@ -7,14 +7,18 @@ import { initPRC, initLux } from './light.js';
 import { initSun } from './sun.js';
 import { initJetlag } from './jetlag.js';
 import { initLatency } from './latency.js';
+import { initProfilePanel } from './profile.js';
 
 // Theme: auto -> dark -> light
 const root = document.documentElement;
 const btn = document.getElementById('theme-toggle');
-const labels = { auto: 'Theme: auto', dark: 'Theme: dark', light: 'Theme: light' };
 function applyTheme(t) {
   if (t === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
-  btn.textContent = labels[t];
+  // "Theme: " is hidden on narrow screens; the button keeps its full name for screen readers.
+  const pre = document.createElement('span');
+  pre.className = 'tt-l'; pre.textContent = 'Theme: ';
+  btn.replaceChildren(pre, t);
+  btn.setAttribute('aria-label', `Theme: ${t}`);
 }
 let theme = localStorage.getItem('theme') || 'auto';
 applyTheme(theme);
@@ -28,7 +32,7 @@ btn.addEventListener('click', () => {
 processCitations();
 
 // Interactive modules (each in its own try so that an error in one does not block the rest)
-for (const init of [initClock, initTwoProcess, initChronotype, initPopulation, initAge, initPRC, initLux, initSun, initJetlag, initLatency]) {
+for (const init of [initProfilePanel, initClock, initTwoProcess, initChronotype, initPopulation, initAge, initPRC, initLux, initSun, initJetlag, initLatency]) {
   try { init(); } catch (e) { console.error(init.name, e); }
 }
 

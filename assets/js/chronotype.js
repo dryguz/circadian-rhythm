@@ -1,30 +1,15 @@
 // Chronotype calculator using the MCTQ algorithm (Roenneberg et al. 2003, 2019)
 // + comparison with the population (Fischer et al. 2017, USA, mid-sleep on weekends)
 // + a "100 people" simulation showing social jetlag under a shared alarm clock.
-import { s, h, svgRoot, fmt, fmtDur, parseTime, mod24, bindTip } from './util.js';
+import { s, h, svgRoot, fmt, fmtDur, bindTip } from './util.js';
 import { BINS, F, M } from './age.js';
+import { onProfile, lin } from './profile.js';
 
 // Fischer 2017: mid-sleep on weekends (not corrected for sleep debt), n = 53,689:
 // mean 3:26 (SD 2.31 h), quartiles 2:24 and 4:15, range 0:00–9:53, slight right skew.
 export const POP = { q1: 2.4, q3: 4.25, mean: 3 + 26 / 60, min: 0, max: 9 + 53 / 60 };
 // For the chart and simulation: normal distribution fitted to the quartiles (center 3:20, σ = IQR/1.349 ≈ 1.37 h).
 const FIT = { mu: (POP.q1 + POP.q3) / 2, sigma: (POP.q3 - POP.q1) / 1.349 };
-
-/** MCTQ algorithm. Input in hours (0–24). */
-export function mctq({ wd, sow, sew, sof, sef, alarmFree }) {
-  const fd = 7 - wd;
-  const sdw = mod24(sew - sow);
-  const sdf = mod24(sef - sof);
-  const msw = sow + sdw / 2;
-  const msf = sof + sdf / 2;
-  const sdweek = (sdw * wd + sdf * fd) / 7;
-  const msfsc = sdf > sdw ? msf - (sdf - sdweek) / 2 : msf;
-  let sjl = mod24(msf - msw); if (sjl > 12) sjl -= 24; // social jetlag from uncorrected values
-  return { sdw, sdf, msw: mod24(msw), msf: mod24(msf), msfsc: mod24(msfsc), sdweek, sjl, wd, fd, alarmFree };
-}
-
-/** Hour as a number on a −4…+14 axis (so that 23:30 comes "before" 0:30). */
-const lin = (t) => (t > 14 ? t - 24 : t);
 
 // Inverse normal CDF (Acklam), used to place the 100 people.
 function invNorm(p) {
@@ -40,25 +25,12 @@ function invNorm(p) {
 }
 
 export function initChronotype() {
-  const form = document.getElementById('ct-form');
-  if (!form) return;
-  ['ct-wd', 'ct-sow', 'ct-sew', 'ct-sof', 'ct-sef', 'ct-alarm', 'ct-age', 'ct-sex'].forEach((id) => document.getElementById(id).addEventListener('input', update));
+  const out = document.getElementById('ct-result');
+  if (!out) return;
 
-  function read() {
-    const g = (id) => document.getElementById(id);
-    return {
-      wd: +g('ct-wd').value,
-      sow: parseTime(g('ct-sow').value), sew: parseTime(g('ct-sew').value),
-      sof: parseTime(g('ct-sof').value), sef: parseTime(g('ct-sef').value),
-      alarmFree: g('ct-alarm').checked,
-      age: +g('ct-age').value, sex: g('ct-sex').value,
-    };
-  }
-
-  function update() {
-    const inp = read();
-    const r = mctq(inp);
-    const out = document.getElementById('ct-result');
+  // The calculator's inputs live in the "Your clock" panel; this card shows the result.
+  function update(r) {
+    const inp = r;
     out.textContent = '';
     const msf = lin(r.msf);
     let cat;
@@ -73,7 +45,7 @@ export function initChronotype() {
       grp = { bin: BINS[i], v: (inp.sex === 'k' ? F : M)[i] };
     }
 
-    const invalid = r.wd === 0 || r.wd === 7 || r.alarmFree;
+    const invalid = !r.valid;
     out.append(
       h('div', { class: 'muted small', text: 'Chronotype per MCTQ (MSFsc): mid-sleep on free days, sleep-corrected for catching up on sleep debt' }),
       h('div', { class: 'result-big tnum', text: invalid ? '—' : fmt(r.msfsc) }),
@@ -127,7 +99,7 @@ export function initChronotype() {
       h('span', { class: 'key' }, h('span', { class: 'sw', style: { background: 'var(--s-violet)', opacity: 0.6 } }), 'population quartiles (data); curve: approximation'),
     );
   }
-  update();
+  onProfile(update);
 }
 
 // ---------- Population simulation ----------
@@ -152,6 +124,8 @@ export function initPopulation() {
     const mid = FIT.mu + FIT.sigma * invNorm((i + 0.5) / 100);
     return { mid, on: mid - NEED / 2, off: mid + NEED / 2 };
   });
+
+  let youMid = null; // your mid-sleep on free days (MSF), from the profile
 
   function draw() {
     const alarm = +alarmIn.value;
@@ -191,6 +165,15 @@ export function initPopulation() {
       ]);
       hit.setAttribute('tabindex', '-1');
     });
+    // You: the person whose free-day mid-sleep is closest to yours.
+    if (youMid !== null) {
+      const u = lin(youMid);
+      let iy = 0;
+      people.forEach((p, i) => { if (Math.abs(p.mid - u) < Math.abs(people[iy].mid - u)) iy = i; });
+      const yy = m.t + iy * rowH;
+      s('rect', { x: m.l, y: yy - 1, width: W - m.l - m.r, height: rowH + 2, style: { fill: 'none', stroke: 'var(--s-blue)', strokeWidth: 1.5 } }, svg);
+      s('text', { x: m.l - 8, y: yy + rowH / 2 + 4, 'text-anchor': 'end', class: 't-strong halo', text: 'you' }, svg);
+    }
     if (mode === 'work') {
       s('line', { x1: x(alarm), x2: x(alarm), y1: m.t, y2: H - m.b, style: { stroke: 'var(--s-red)', strokeWidth: 2 } }, svg);
       s('text', { x: x(alarm) + 6, y: m.t + 12, class: 't-strong', text: `alarm ${fmt(alarm)}` }, svg);
@@ -210,7 +193,12 @@ export function initPopulation() {
       );
     }
   }
-  draw();
+  // Default alarm = your workday wake-up (5:00–9:00 on this slider); the row marked "you" follows your MSF.
+  onProfile((p) => {
+    alarmIn.value = Math.min(9, Math.max(5, Math.round(p.sew * 4) / 4));
+    youMid = p.msf;
+    draw();
+  });
 }
 
 function stat(label, value, desc) {

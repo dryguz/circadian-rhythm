@@ -21,6 +21,7 @@
       <a href="#travel">Travel</a>
       <a href="#sources">Sources</a>
     </nav>
+    <button id="profile-btn" class="profile-btn" type="button" data-open-profile aria-controls="profile" aria-expanded="false" title="Your sleep times and chronotype">Your clock <span class="pb-val tnum">—</span></button>
     <button id="theme-toggle" class="theme-toggle" type="button">Theme: auto</button>
   </div>
 </header>
@@ -35,16 +36,17 @@
       <div class="kicker">The human circadian rhythm</div>
       <h1>Each of us lives in a slightly different time zone</h1>
       <p class="lede">A body clock ticks inside each of us. It sets when we feel sleepy, when we are sharpest and how we respond to light. This guide starts with how the clock works. The tabs above then show how it differs from person to person and with age, what throws it off, and what clock changes and flights across time zones do to it.</p>
+      <p class="hero-cta"><button type="button" class="primary" data-open-profile aria-controls="profile" aria-expanded="false">Enter your sleep times</button> <span class="small muted">It takes a minute. Every chart then starts from your own clock.</span></p>
       <p class="muted small">Every claim has a footnote <sup class="cite"><a href="#sources">[n]</a></sup> to a peer-reviewed study, a review or a position statement from a scientific society — click it to see the source. Schematic charts and simulations are clearly labeled.</p>
     </div>
     <div class="card viz-card" id="doba">
       <p class="viz-title">Your day in the body</p>
-      <p class="viz-sub">Typical physiological events shift along with your sleep timing. Set your sleep.</p>
+      <p class="viz-sub">Typical physiological events shift along with your sleep timing. It starts from your average sleep in <em>Your clock</em>; move the sliders to try other times.</p>
       <div class="controls">
         <label class="control">Wake time <output id="clk-wake-out"></output>
-          <input id="clk-wake" type="range" min="4" max="11" step="0.25" value="7"></label>
+          <input id="clk-wake" type="range" min="240" max="720" step="5" value="420"></label>
         <label class="control">Sleep length <output id="clk-dur-out"></output>
-          <input id="clk-dur" type="range" min="6" max="10" step="0.5" value="8" style="width:140px"></label>
+          <input id="clk-dur" type="range" min="300" max="660" step="5" value="480" style="width:140px"></label>
       </div>
       <div id="clock" style="max-width:380px;margin:0 auto"></div>
       <ul id="clk-list" class="small" style="list-style:none;padding:0;margin:8px 0 0;columns:2;column-gap:18px"></ul>
@@ -67,10 +69,10 @@
     <p>The two-process model describes sleep as the result of two forces<sup class="cite" data-ref="borbely1982,borbely2016"></sup>. <strong>Sleep pressure (S)</strong> builds up throughout the waking day and decreases exponentially during sleep<sup class="cite" data-ref="daan1984,borbely2016"></sup>. <strong>The clock (C)</strong> shifts the thresholds for falling asleep and waking up in a daily rhythm. The circadian wake signal is strongest in the evening, when sleep pressure is already high, and weakest in the early morning, when sleep pressure is already low. This keeps wake and sleep in solid blocks<sup class="cite" data-ref="dijk1994"></sup>.</p>
     <div class="card viz-card">
       <p class="viz-title">Sleep pressure and the clock signal over three days <span class="sim-badge">model</span></p>
-      <p class="viz-sub">Shift your bedtime or pull an all-nighter. The clock (orange) stays set to a usual sleep of 23:00–7:00 — it does not reset right away.</p>
+      <p class="viz-sub">Shift your bedtime or pull an all-nighter. The clock (orange) stays set to your usual sleep of <span id="tp-usual" class="tnum">23:00–7:00</span> — it does not reset right away.</p>
       <div class="controls">
-        <label class="control">Bedtime (8 h) <output id="tp-bed-out"></output>
-          <input id="tp-bed" type="range" min="21" max="27" step="0.25" value="23"></label>
+        <label class="control">Bedtime (sleep <span id="tp-len">8 h</span>) <output id="tp-bed-out"></output>
+          <input id="tp-bed" type="range" min="1260" max="1620" step="5" value="1380"></label>
         <div class="seg" id="tp-scn" role="group" aria-label="Scenario">
           <button type="button" data-s="normal" aria-pressed="true">Normal</button>
           <button type="button" data-s="allnighter" aria-pressed="false">All-nighter on the first night</button>
@@ -82,14 +84,14 @@
         <span class="key"><span class="sw" style="background:var(--night-wash);border:1px solid var(--axis)"></span>sleep</span>
       </div>
       <div id="tp-chart"></div>
-      <p class="note">A conceptual model, not a measurement. The time constants of S (buildup 18 h, decay 2.5 h) are illustrative values within the range measured in humans: buildup 14.1–26.4 h, decay 1.2–2.9 h<sup class="cite" data-ref="rusterholz2010"></sup>. The shape of C is simplified to a sine wave that peaks about 2.5 h before usual bedtime.</p>
+      <p class="note">A conceptual model, not a measurement. The time constants of S (buildup 18 h, decay 2.5 h) are illustrative values within the range measured in humans: buildup 14.1–26.4 h, decay 1.2–2.9 h<sup class="cite" data-ref="rusterholz2010"></sup>. The shape of C is simplified to a sine wave that peaks about 2.5 h before your usual sleep onset; the usual sleep and its length come from <em>Your clock</em> (average week).</p>
     </div>
 
     <h3 id="falling-asleep">How long it takes to fall asleep</h3>
     <p>Sleep comes when sleep pressure overcomes the clock’s wake signal. So how long it takes depends less on who you are than on when you lie down: how long you have been awake, where your clock is at that moment, and how alert or warm you are. Measured with polysomnography, healthy adults usually fall asleep within minutes: in a study of 50 people aged 20–70, the median was 6 min<sup class="cite" data-ref="montini2024"></sup>. In a community sample of 2,113 adults aged 40+, not screened for sleep disorders, the mean was 17 min<sup class="cite" data-ref="silva2007"></sup>. Each decade of adult life adds only about 1 min<sup class="cite" data-ref="boulos2019"></sup>.</p>
     <div class="card viz-card">
       <p class="viz-title">Time to fall asleep: what is typical</p>
-      <p class="viz-sub">Mark how long it usually takes you. Hover over the chart for details.</p>
+      <p class="viz-sub">It starts from your minutes to fall asleep in <em>Your clock</em> (weekly average); move the slider to compare other values. Hover over the chart for details.</p>
       <div class="controls">
         <label class="control">It usually takes me <output id="sol-you-out"></output>
           <input id="sol-you" type="range" min="0" max="60" step="1" value="15"></label>
@@ -187,29 +189,10 @@
 
     <div class="grid-2" style="margin-top:16px">
       <div class="card" id="ct-form">
-        <p class="viz-title">Chronotype calculator (MCTQ algorithm)</p>
-        <p class="viz-sub">Enter the time you <em>fall asleep</em> (not when you go to bed) and the time you wake up.</p>
-        <div class="controls">
-          <label class="control">Work/school days per week
-            <select id="ct-wd"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label>
-        </div>
-        <div class="controls">
-          <label class="control">Workdays: I fall asleep<input id="ct-sow" type="time" value="23:30"></label>
-          <label class="control">I wake up<input id="ct-sew" type="time" value="06:45"></label>
-        </div>
-        <div class="controls">
-          <label class="control">Free days: I fall asleep<input id="ct-sof" type="time" value="00:30"></label>
-          <label class="control">I wake up<input id="ct-sef" type="time" value="09:00"></label>
-        </div>
-        <div class="controls">
-          <label class="control" style="flex-direction:row;align-items:center;gap:8px"><input id="ct-alarm" type="checkbox"> An alarm clock wakes me on free days too</label>
-        </div>
-        <div class="controls">
-          <label class="control">Age<input id="ct-age" type="number" min="15" max="99" value="30" style="width:80px"></label>
-          <label class="control">Sex (for comparison)
-            <select id="ct-sex"><option value="k">female</option><option value="m">male</option></select></label>
-        </div>
-        <div id="ct-result" style="margin-top:8px"></div>
+        <p class="viz-title">Your chronotype (MCTQ algorithm)</p>
+        <p class="viz-sub">Calculated from the times in <em>Your clock</em>: when you are ready to fall asleep, how long it takes, and when you wake up — on workdays and on free days.</p>
+        <p><button type="button" class="primary" data-open-profile aria-controls="profile" aria-expanded="false">Enter your sleep times</button></p>
+        <div id="ct-result"></div>
       </div>
       <div class="card viz-card">
         <p class="viz-title">Where you stand in the population</p>
@@ -432,7 +415,7 @@
           <button type="button" data-k="mel" aria-pressed="false">Melatonin 3 mg</button>
         </div>
         <label class="control">Your usual wake time <output id="prc-wake-out"></output>
-          <input id="prc-wake" type="range" min="4" max="11" step="0.25" value="7"></label>
+          <input id="prc-wake" type="range" min="240" max="720" step="5" value="420"></label>
         <label class="control">Stimulus time <output id="prc-time-out"></output>
           <input id="prc-time" type="range" min="0" max="23.75" step="0.25" value="22"></label>
       </div>
@@ -494,8 +477,8 @@
           <button type="button" data-r="std" aria-pressed="false">Permanent standard</button>
           <button type="button" data-r="dst" aria-pressed="false">Permanent daylight saving</button>
         </div>
-        <label class="control">Wake time <output id="sun-wake-out"></output>
-          <input id="sun-wake" type="range" min="4" max="9" step="0.25" value="6.5"></label>
+        <label class="control">Workday wake time <output id="sun-wake-out"></output>
+          <input id="sun-wake" type="range" min="240" max="600" step="5" value="390"></label>
       </div>
       <div class="legend">
         <span class="key"><span class="ln" style="background:var(--s-orange)"></span>sunrise</span>
@@ -643,7 +626,7 @@
       </div>
     </div>
 
-    <div class="grid-2">
+    <div class="grid-3">
       <div class="card">
         <h4>How the claims were checked</h4>
         <p class="small">Every claim was checked in PubMed: in the abstract or, when the numbers appeared only in the paper itself, in the full text from PubMed Central. Claims that could not be confirmed were left out or toned down. With every number, we always give the sample size or the type of evidence. Observational studies show associations, not causes.</p>
@@ -651,6 +634,10 @@
       <div class="card">
         <h4>What is a schematic or a simulation</h4>
         <p class="small">These are labeled as such: the two-process model (illustrative values), the phase response curve (a schematic built from confirmed data points), the 100-person simulation (a distribution fitted to quartiles from a study) and the flight planner (an estimate). The MCTQ calculator and the charts on age, light, the sun and falling asleep show data or exact calculations.</p>
+      </div>
+      <div class="card">
+        <h4>How “Your clock” is used</h4>
+        <p class="small">Sleep onset = lights out + minutes to fall asleep. Mid-sleep = sleep onset + half of sleep duration. If you sleep longer on free days, chronotype (MSFsc) = mid-sleep on free days − half of the difference between free-day and average weekly sleep. Social jetlag = |mid-sleep on free days − on workdays|. With an alarm on free days MSFsc is not calculated<sup class="cite" data-ref="roenneberg2019bio,kantermann2015"></sup>. The papers we checked weight the weekly average 5:2; for a different number of workdays we weight by your numbers (our own generalization). The charts start from your average week; the sunrise chart and the alarm in the 100-person simulation use your workday wake-up. Your answers stay in this browser (localStorage) and are not sent anywhere.</p>
       </div>
     </div>
 
@@ -660,6 +647,49 @@
 </section>
 </div>
 </main>
+
+<aside id="profile" class="profile-panel" role="dialog" aria-modal="false" aria-labelledby="profile-title" hidden>
+  <div class="pp-head">
+    <h2 id="profile-title" tabindex="-1">Your clock</h2>
+    <button type="button" id="pf-close" class="pp-close" aria-label="Close Your clock">×</button>
+  </div>
+  <p class="small muted">Answer for a typical week. Every chart on the site then starts from your times; the sliders in each chart still let you try other times. The questions follow the Munich ChronoType Questionnaire (MCTQ)<sup class="cite" data-ref="roenneberg2019bio"></sup>.</p>
+  <div class="controls">
+    <label class="control">Work or school days per week
+      <select id="pf-wd"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+  </div>
+  <fieldset class="pp-group">
+    <legend>Workdays</legend>
+    <div class="pp-row">
+      <label class="control">Lights out: I’m ready to fall asleep at<input id="pf-pw" type="time" required></label>
+      <label class="control">Minutes to fall asleep<input id="pf-lw" type="number" min="0" max="180" step="1" inputmode="numeric" required></label>
+      <label class="control">I wake up at<input id="pf-ew" type="time" required></label>
+    </div>
+  </fieldset>
+  <fieldset class="pp-group">
+    <legend>Free days</legend>
+    <div class="pp-row">
+      <label class="control">Lights out: I’m ready to fall asleep at<input id="pf-pf" type="time" required></label>
+      <label class="control">Minutes to fall asleep<input id="pf-lf" type="number" min="0" max="180" step="1" inputmode="numeric" required></label>
+      <label class="control">I wake up at<input id="pf-ef" type="time" required></label>
+    </div>
+    <label class="control pp-check"><input id="pf-alarm" type="checkbox"> An alarm clock wakes me on free days too</label>
+  </fieldset>
+  <fieldset class="pp-group">
+    <legend>For comparison with people like you</legend>
+    <div class="pp-row">
+      <label class="control">Age<input id="pf-age" type="number" min="15" max="99" step="1" inputmode="numeric"></label>
+      <label class="control">Sex
+        <select id="pf-sex"><option value="k">female</option><option value="m">male</option></select></label>
+    </div>
+  </fieldset>
+  <div id="pf-summary" class="pp-summary" aria-live="polite"></div>
+  <p class="note">Sleep onset = lights out + minutes to fall asleep<sup class="cite" data-ref="roenneberg2019bio"></sup>. This is an estimate from behaviour: in 60 people (24 of them with delayed sleep phase disorder) the corrected mid-sleep tracked the evening rise of melatonin (r = 0.68), yet at the same mid-sleep the melatonin rise still varied over a range of about 4 h<sup class="cite" data-ref="kantermann2015"></sup>.</p>
+  <div class="pp-foot">
+    <p id="pf-status" class="small muted"></p>
+    <button type="button" id="pf-reset" class="theme-toggle">Reset to example</button>
+  </div>
+</aside>
 
 <footer>
   <div class="wrap">

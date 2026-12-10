@@ -1,6 +1,7 @@
 // Light: (1) schematic phase response curve (PRC) for light and melatonin,
 // (2) light intensities on a logarithmic scale.
 import { s, h, svgRoot, fmt, fmtDur, mod24, circDiff, bindTip } from './util.js';
+import { onProfile } from './profile.js';
 
 const CBT_BEFORE_WAKE = 3; // temperature minimum approx. 3 h (3–4.5 h) before wake-up
 
@@ -41,9 +42,17 @@ export function initPRC() {
   }));
   wakeIn.addEventListener('input', draw);
   timeIn.addEventListener('input', draw);
+  // Wake time (slider in minutes) and sleep length start from your average week in "Your clock".
+  let dur = 8;
+  let ready = false;
+  onProfile((p) => {
+    wakeIn.value = Math.min(+wakeIn.max, Math.max(+wakeIn.min, Math.round(p.avgWake * 12) * 5));
+    dur = Math.min(11, Math.max(5, p.avgDur));
+    if (ready) draw();
+  });
 
   function draw() {
-    const wake = +wakeIn.value, t = +timeIn.value;
+    const wake = +wakeIn.value / 60, t = +timeIn.value;
     wakeOut.textContent = fmt(wake); timeOut.textContent = fmt(t);
     const cbt = mod24(wake - CBT_BEFORE_WAKE);
     const f = kind === 'light' ? prcLight : prcMel;
@@ -54,10 +63,10 @@ export function initPRC() {
     // X axis: clock time, from (cbt − 12) to (cbt + 12)
     const x = (rel) => m.l + ((rel + 12) / 24) * (W - m.l - m.r);
     const y = (v) => m.t + ((3 - v) / 6) * (H - m.t - m.b);
-    // background: sleep (wake-up − 8 h … wake-up)
-    const sleepStart = circDiff(cbt, wake - 8), sleepEnd = circDiff(cbt, wake);
+    // background: your usual sleep (wake-up − usual length … wake-up)
+    const sleepStart = circDiff(cbt, wake - dur), sleepEnd = circDiff(cbt, wake);
     s('rect', { x: x(sleepStart), y: m.t, width: x(sleepEnd) - x(sleepStart), height: H - m.t - m.b, style: { fill: 'var(--night-wash)' } }, svg);
-    s('text', { x: (x(sleepStart) + x(sleepEnd)) / 2, y: m.t - 8, 'text-anchor': 'middle', text: 'typical sleep' }, svg);
+    s('text', { x: (x(sleepStart) + x(sleepEnd)) / 2, y: m.t - 8, 'text-anchor': 'middle', text: 'your usual sleep' }, svg);
     // zero line, zone labels
     s('line', { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), class: 'axisline' }, svg);
     s('text', { x: m.l - 10, y: y(2) + 4, 'text-anchor': 'end', class: 't-primary', text: 'earlier ↑' }, svg);
@@ -107,6 +116,7 @@ export function initPRC() {
     const what = kind === 'light' ? 'Bright light' : 'Melatonin 3 mg';
     verdict.append(h('strong', { text: `${what} at ${fmt(t)}` }), `, with wake-up at ${fmt(wake)}, falls ${fmtDur(Math.abs(rel))} ${rel < 0 ? 'before' : 'after'} the estimated core body temperature minimum (${fmt(cbt)}): `, h('strong', { text: describe(v, amp) }), '.');
   }
+  ready = true;
   draw();
 }
 
