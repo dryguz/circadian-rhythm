@@ -2,6 +2,7 @@
 // Astronomy: NOAA approximation (accuracy ~1–2 min). Clock offsets: each place's
 // official time zone from the IANA database built into the browser (Intl API).
 import { s, h, svgRoot, fmt, fmtDur, bindTip, mod24 } from './util.js';
+import { onProfile } from './profile.js';
 
 // g: group; tz: IANA time zone; tag: shown in the picker only. Ürümqi uses official Beijing time (Asia/Shanghai);
 // the IANA zone Asia/Urumqi encodes the unofficial local Xinjiang time instead.
@@ -158,6 +159,12 @@ export function initSun() {
   regimeBtns.forEach((b) => b.addEventListener('click', () => { setRegime(b.dataset.r); draw(); }));
   citySel.addEventListener('change', draw);
   wakeIn.addEventListener('input', draw);
+  // The slider (minutes) starts from your workday wake-up in "Your clock".
+  let ready = false;
+  onProfile((p) => {
+    wakeIn.value = Math.min(+wakeIn.max, Math.max(+wakeIn.min, Math.round(p.sew * 12) * 5));
+    if (ready) draw();
+  });
 
   function daysDark(city, wake, reg) {
     let c = 0;
@@ -170,7 +177,7 @@ export function initSun() {
   function draw() {
     const city = CITIES[+citySel.value];
     const zone = zoneOffsets(city);
-    const wake = +wakeIn.value;
+    const wake = +wakeIn.value / 60;
     wakeOut.textContent = fmt(wake);
 
     // places without clock changes: only the current system applies
@@ -302,6 +309,7 @@ export function initSun() {
       rows.forEach((p) => tb.appendChild(h('tr', {}, h('td', { text: dateLabel(p.n) }), h('td', { text: fmt(p.rise) }), h('td', { text: fmt(p.set) }), h('td', { text: fmtOff(p.off) }))));
     }
   }
+  ready = true;
   draw();
 }
 export { mod24 };

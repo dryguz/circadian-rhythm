@@ -1,6 +1,7 @@
 // 24-hour dial: typical physiological events relative to sleep timing.
 // Phase offsets (in h) relative to sleep onset / wake-up — per the sources cited in index.html.
-import { s, h, svgRoot, fmt, mod24, bindTip } from './util.js';
+import { s, h, svgRoot, fmt, fmtDur, mod24, bindTip } from './util.js';
+import { onProfile } from './profile.js';
 
 export const PHASE = {
   dlmoBeforeSleep: 2,      // DLMO approx. 2 h before habitual sleep onset
@@ -19,12 +20,15 @@ export function initClock() {
   const list = document.getElementById('clk-list');
   wakeIn.addEventListener('input', draw);
   durIn.addEventListener('input', draw);
+  // The sliders (in minutes) start from your average week in "Your clock".
+  const clampTo = (el, v) => Math.min(+el.max, Math.max(+el.min, Math.round(v / 5) * 5));
+  onProfile((p) => { wakeIn.value = clampTo(wakeIn, p.avgWake * 60); durIn.value = clampTo(durIn, p.avgDur * 60); draw(); });
 
   function draw() {
-    const wake = +wakeIn.value, dur = +durIn.value;
+    const wake = +wakeIn.value / 60, dur = +durIn.value / 60;
     const sleep = mod24(wake - dur);
     wakeOut.textContent = fmt(wake);
-    durOut.textContent = `${dur} h`;
+    durOut.textContent = fmtDur(dur);
     const ev = [
       { t: sleep, name: 'Sleep onset', d: 'Start of the main sleep period.', k: 'sleep' },
       { t: wake, name: 'Wake-up', d: 'End of sleep.', k: 'sleep' },
@@ -82,5 +86,4 @@ export function initClock() {
         h('span', {}, h('strong', { class: 'tnum', text: e.t2 !== undefined ? `${fmt(e.t)}–${fmt(e.t2)} ` : `${fmt(e.t)} ` }), e.name)));
     });
   }
-  draw();
 }

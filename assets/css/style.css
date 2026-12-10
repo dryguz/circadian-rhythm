@@ -10,6 +10,7 @@
   --axis: #c2c2c2;
   --border: rgba(11, 11, 11, 0.10);
   --accent: #2370cd;
+  --on-accent: #ffffff;
   --s-blue: #257de0;
   --s-orange: #f47230;
   --s-aqua: #00b894;
@@ -41,6 +42,7 @@
     --axis: #474747;
     --border: rgba(255, 255, 255, 0.10);
     --accent: #519ced;
+    --on-accent: #0b0b0b;
     --s-blue: #338ced;
     --s-orange: #e76624;
     --s-aqua: #00a888;
@@ -65,6 +67,7 @@
   --axis: #474747;
   --border: rgba(255, 255, 255, 0.10);
   --accent: #519ced;
+  --on-accent: #0b0b0b;
   --s-blue: #338ced;
   --s-orange: #e76624;
   --s-aqua: #00a888;
@@ -127,6 +130,44 @@ p { margin: 0 0 1em; }
   border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
   border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: .9rem;
 }
+.profile-btn {
+  border: 1px solid var(--accent); background: var(--surface-1); color: var(--text-primary);
+  border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: .9rem; white-space: nowrap;
+}
+.profile-btn .pb-val { font-weight: 650; margin-left: 4px; }
+.profile-btn[aria-expanded="true"] { background: var(--surface-2); }
+
+/* ---------- "Your clock" panel ---------- */
+.profile-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 40;
+  width: min(420px, 100vw); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface-1); border-left: 1px solid var(--border);
+  box-shadow: -8px 0 32px rgba(0,0,0,.12); padding: 16px 20px 24px;
+}
+.profile-panel[hidden] { display: none; }
+.pp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pp-head h2 { font-size: 1.4rem; margin: 0; }
+.pp-head h2:focus { outline: none; }
+.pp-close {
+  font: inherit; font-size: 1.5rem; line-height: 1; width: 36px; height: 36px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); cursor: pointer;
+}
+.pp-group { border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px 12px; margin: 0 0 12px; }
+.pp-group legend { font-weight: 650; padding: 0 6px; }
+.pp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; align-items: end; }
+.pp-row input { width: 100%; }
+.pp-check { flex-direction: row !important; align-items: center; gap: 8px; margin-top: 10px; }
+.pp-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 10px; }
+.pp-summary .stat { padding: 12px; }
+.pp-summary .stat .value { font-size: 1.6rem; }
+.pp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pp-foot p { margin: 0; flex: 1 1 200px; }
+.hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+/* On wide screens the panel sits beside the page, so the charts stay visible while you type. */
+@media (min-width: 1240px) {
+  body.profile-open { padding-right: 420px; }
+  body.profile-open .topnav nav { mask-image: linear-gradient(to right, #000 85%, transparent); -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); }
+}
 
 /* ---------- Układ ---------- */
 section.chapter { padding: 48px 20px 24px; }
@@ -186,9 +227,10 @@ input[type="time"], input[type="number"], input[type="date"], select {
 .seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: var(--shadow); font-weight: 600; }
 .seg button:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
 button.primary {
-  font: inherit; background: var(--accent); color: #fff; border: 0; border-radius: 10px;
+  font: inherit; background: var(--accent); color: var(--on-accent); border: 0; border-radius: 10px;
   padding: 9px 16px; cursor: pointer; font-weight: 600;
 }
+button.primary:hover { filter: brightness(1.08); }
 
 /* ---------- Wykresy ---------- */
 svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
@@ -317,6 +359,8 @@ footer { padding: 40px 20px 60px; color: var(--text-secondary); font-size: .88re
   /* Tabs get their own full-width row; the fade at the right edge hints that the row scrolls. */
   .topnav .inner { flex-wrap: wrap; row-gap: 6px; padding: 8px 14px; }
   .topnav .brand { flex: 1; }
+  .topnav .inner { column-gap: 8px; }
+  .theme-toggle .tt-l { display: none; }
   .topnav nav { order: 3; flex-basis: 100%; mask-image: linear-gradient(to right, #000 85%, transparent); -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); }
   input[type="range"] { width: 100%; }
   .controls .control { flex: 1 1 140px; }

@@ -2,6 +2,7 @@
 // Khalsa 2003, Roach & Sargent 2019, Janse van Rensburg 2021, Herxheimer & Petrie 2002 (Cochrane).
 // Simplifications are described in index.html (section "How the planner works").
 import { s, h, fmt, fmtDur, parseTime, mod24, cite, bindTip } from './util.js';
+import { onProfile, toTimeInput } from './profile.js';
 
 export const JL = {
   cbtBeforeWake: 3,      // CBTmin ≈ 3 h before habitual wake-up (range 3–4.5 h)
@@ -29,6 +30,13 @@ export function initJetlag() {
   }));
   strBtns.forEach((b) => b.addEventListener('click', () => { strategyOverride = b.dataset.s; plan(); }));
   ['jl-n', 'jl-bed', 'jl-wake', 'jl-prep', 'jl-mel', 'jl-arr'].forEach((id) => el(id).addEventListener('input', plan));
+  // Usual sleep starts from your average week in "Your clock" (sleep onset = lights out + minutes to fall asleep).
+  let ready = false;
+  onProfile((p) => {
+    el('jl-bed').value = toTimeInput(p.avgOnset);
+    el('jl-wake').value = toTimeInput(p.avgWake);
+    if (ready) plan();
+  });
 
   function plan() {
     const N = +el('jl-n').value;
@@ -143,6 +151,7 @@ export function initJetlag() {
     rows.forEach((r) => root.appendChild(dayRow(r)));
   }
 
+  ready = true;
   plan();
 }
 

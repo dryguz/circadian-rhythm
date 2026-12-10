@@ -1,6 +1,7 @@
 // Time to fall asleep (sleep onset latency): measured values and norms on a 0–60 min scale,
 // plus the reader's own value. Sources are cited in index.html next to the chart.
 import { s, h, svgRoot, bindTip, cite } from './util.js';
+import { onProfile } from './profile.js';
 
 const MAX = 60; // min shown on the axis
 
@@ -23,7 +24,8 @@ export function initLatency() {
   const out = document.getElementById('sol-you-out');
   const verdict = document.getElementById('sol-verdict');
   input.addEventListener('input', draw);
-  draw();
+  // Starts from your minutes to fall asleep in "Your clock" (weekly average of workdays and free days).
+  onProfile((p) => { input.value = Math.min(+input.max, Math.max(+input.min, Math.round(p.avgLat))); draw(); });
 
   function draw() {
     const you = +input.value;
